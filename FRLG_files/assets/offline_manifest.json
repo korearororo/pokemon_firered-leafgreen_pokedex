@@ -1,0 +1,25 @@
+{
+  "generatedAt": "2026-02-26T12:57:56.045Z",
+  "runtimeEntry": "./FRLG_공략집.html",
+  "localAssets": {
+    "fonts": [
+      "./assets/fonts/PressStart2P-Regular.ttf",
+      "./assets/fonts/GowunDodum-Regular.ttf"
+    ],
+    "icons": {
+      "pokemonOfficialArtworkDir": "./assets/icons/pokemon/official-artwork/",
+      "pokemonOfficialArtworkCount": 386,
+      "itemsDir": "./assets/icons/items/",
+      "itemIconCount": 13,
+      "iconManifest": "./assets/icons/icon_manifest.json"
+    },
+    "typeIcons": {
+      "source": "./frlg_type_icons.js",
+      "mode": "embedded data URIs (offline)"
+    }
+  },
+  "notes": [
+    "All runtime images/fonts are local files.",
+    "No network fetch is required for page rendering."
+  ]
+}

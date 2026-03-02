@@ -1,0 +1,3277 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FRLG 포켓몬 도감</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/pokeball.svg">
+  <link rel="shortcut icon" href="./assets/icons/pokeball.svg">
+  <style>
+    @font-face {
+      font-family: "Press Start 2P";
+      src: url("./assets/fonts/PressStart2P-Regular.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Gowun Dodum";
+      src: url("./assets/fonts/GowunDodum-Regular.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Gowun Dodum";
+      src: url("./assets/fonts/GowunDodum-Regular.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    :root {
+      --shell: #da3f3f;
+      --border: #2d1a1a;
+      --panel: #fff8f8;
+      --screen-line: #d9bf6d;
+      --ink: #1d2a22;
+      --muted: #4b5d54;
+      --accent: #d39a24;
+      --shadow: 0 10px 0 #9d3131, 0 26px 34px rgba(20, 6, 6, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: "Gowun Dodum", sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 20px 10px 30px;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(255,255,255,0.8), transparent 35%),
+        repeating-linear-gradient(45deg, #f8d7d7 0 14px, #f5cbcb 14px 28px);
+    }
+
+    .dex-stage {
+      width: min(1260px, 100%);
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+    }
+
+    .dex {
+      width: min(1140px, 100%);
+      margin: 0;
+      flex: 1 1 auto;
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(180deg, #ef6666, var(--shell));
+      border: 4px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .dex-top {
+      padding: 12px 14px;
+      border-bottom: 4px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, #ff8f8f, #ef5050);
+    }
+
+    .title {
+      font-family: "Press Start 2P", monospace;
+      font-size: clamp(10px, 1.5vw, 13px);
+      color: #fff;
+      line-height: 1.6;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .lights {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .top-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bgm-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      border-radius: 999px;
+      background: rgba(66, 22, 22, 0.35);
+    }
+
+    .bgm-toggle {
+      border: 0;
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: #ffe8a5;
+      color: #5b3f12;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .bgm-toggle.is-inactive {
+      background: #b9b9b9;
+      color: #474747;
+    }
+
+    .bgm-icon-btn {
+      width: 30px;
+      height: 26px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bgm-icon-btn svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+      fill: currentColor;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .bgm-toggle:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+
+    .bgm-volume {
+      width: 72px;
+      accent-color: #ffd36a;
+      cursor: pointer;
+    }
+
+    .lamp {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.35);
+      animation: blink 1.9s infinite ease-in-out;
+    }
+
+    .lamp:nth-child(2) { animation-delay: 0.3s; }
+    .lamp:nth-child(3) { animation-delay: 0.6s; }
+
+    @keyframes blink {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .screen-wrap {
+      margin: 14px;
+      border: 4px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      padding: 10px;
+    }
+
+    .screen {
+      border: 3px solid #7a5c24;
+      border-radius: 10px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0.12)),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 246, 214, 0.95) 0 3px,
+          rgba(251, 238, 195, 0.95) 3px 6px
+        );
+      padding: 10px;
+    }
+
+    .bookmark-rail {
+      width: 110px;
+      flex: 0 0 110px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 74px;
+      margin-right: -16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .bookmark {
+      position: relative;
+      border: 2px solid #7a1f1f;
+      border-right: 0;
+      border-radius: 10px 0 0 10px;
+      padding: 12px 10px;
+      background: #f4b1b1;
+      color: #5e1818;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+
+    .bookmark::after {
+      content: "";
+      position: absolute;
+      top: -2px;
+      right: -16px;
+      width: 16px;
+      height: calc(100% + 4px);
+      border-top: 2px solid #7a1f1f;
+      border-right: 2px solid #7a1f1f;
+      border-bottom: 2px solid #7a1f1f;
+      background: inherit;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+
+    .bookmark.active {
+      background: linear-gradient(90deg, #ef4f4f, #cf3535);
+      color: #fff;
+      z-index: 2;
+    }
+
+    .bookmark-subtabs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: -2px;
+      padding-left: 6px;
+    }
+
+    .bookmark-subtag {
+      border: 2px solid #8d2a2a;
+      border-right: 0;
+      border-radius: 8px 0 0 8px;
+      background: #f7c9c9;
+      color: #6a2020;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 6px;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.1;
+      width: 96px;
+    }
+
+    .bookmark-subtag.active {
+      background: linear-gradient(90deg, #ef6565, #dc4545);
+      color: #fff;
+      border-color: #7f1f1f;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search {
+      flex: 1 1 280px;
+      border: 2px solid #7a5c24;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fffdf4;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1f2f27;
+      outline: none;
+    }
+
+    .search:focus {
+      border-color: #b7851f;
+      box-shadow: 0 0 0 2px rgba(183, 133, 31, 0.2);
+    }
+
+    .count {
+      margin-left: auto;
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .grid-wrap {
+      border: 2px solid var(--screen-line);
+      border-radius: 8px;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.55);
+      max-height: 72vh;
+      overflow: auto;
+    }
+
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .nature-wrap {
+      display: block;
+    }
+
+    .type-chart-wrap {
+      display: block;
+    }
+
+    .type-chart-scroll {
+      border: 2px solid #d4bf8a;
+      border-radius: 8px;
+      background: #fffdf6;
+      overflow: auto;
+      max-height: 70vh;
+    }
+
+    .type-chart {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      table-layout: fixed;
+    }
+
+    .type-chart th,
+    .type-chart td {
+      border: 1px solid #e2d0a2;
+      text-align: center;
+      font-size: 12px;
+      padding: 5px 4px;
+      line-height: 1.15;
+      font-weight: 700;
+    }
+
+    .type-chart thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: linear-gradient(180deg, #f4e4be, #e1cb95);
+      color: #5a4625;
+    }
+
+    .type-chart thead th.col-head {
+      background: linear-gradient(180deg, #79a9e8, #3c6fb7);
+      color: #ffffff;
+    }
+
+    .type-chart th.axis {
+      min-width: 110px;
+      background: linear-gradient(225deg, #4f7fc8 0 50%, #cc4b4b 50% 100%);
+      color: #fff;
+      border-color: #7f4e8d;
+      z-index: 3;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .type-chart th.row-head {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      min-width: 110px;
+      background: linear-gradient(180deg, #ea7f7f, #c84a4a);
+      color: #ffffff;
+    }
+
+    .type-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      justify-content: center;
+    }
+
+    .type-label .type-icon-ball {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+    }
+
+    .type-label .type-icon-ball img {
+      width: 11px;
+      height: 11px;
+    }
+
+    .type-chart td.eff-2 {
+      background: #ffe1e1;
+      color: #a02727;
+    }
+
+    .type-chart td.eff-half {
+      background: #e2eeff;
+      color: #235a9f;
+    }
+
+    .type-chart td.eff-0 {
+      background: #e3e5e8;
+      color: #5b626a;
+    }
+
+    .type-chart td.eff-1 {
+      background: #fffdf6;
+      color: #5f5a4c;
+    }
+
+    .type-chart td.is-clickable {
+      cursor: pointer;
+    }
+
+    .type-chart th.row-head.axis-highlight {
+      box-shadow: inset 0 0 0 2px rgba(210, 74, 74, 0.96);
+    }
+
+    .type-chart th.col-head.axis-highlight {
+      box-shadow: inset 0 0 0 2px rgba(41, 99, 185, 0.96);
+    }
+
+    .type-chart td.cross-highlight {
+      box-shadow: inset 0 0 0 3px rgba(36, 88, 167, 0.95);
+    }
+
+    .map-wrap {
+      display: block;
+    }
+
+    .map-panel {
+      border: 2px solid #d4bf8a;
+      border-radius: 10px;
+      background: #fff8e8;
+      padding: 10px;
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .map-title {
+      margin: 0 0 8px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      color: #5c4320;
+    }
+
+    .map-title .ko {
+      font-size: 15px;
+      font-weight: 700;
+      color: #5c2f1f;
+    }
+
+    .map-title .en {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6d5845;
+    }
+
+    .map-canvas {
+      position: relative;
+      border: 2px solid #8a6e37;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #b9ddf0;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .map-canvas img {
+      width: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .map-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .map-hover-label {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      z-index: 2;
+      min-height: 18px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #6f5528;
+      background: rgba(43, 31, 18, 0.88);
+      color: #fff7d6;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .nature-type-panel {
+      border: 2px solid #d4bf8a;
+      border-radius: 8px;
+      background: #fff8e8;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .nature-type-block + .nature-type-block {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #d7c596;
+    }
+
+    .nature-type-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #5c4320;
+      margin: 0 0 7px;
+    }
+
+    .nature-type-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .type-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--type-color, #d3bc84);
+      border-radius: 999px;
+      background: var(--type-bg, #fffdf8);
+      padding: 4px 8px;
+      line-height: 1;
+    }
+
+    .type-icon-ball {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--type-deep, #555);
+      border: 1px solid rgba(0, 0, 0, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 22px;
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .type-icon-ball img {
+      width: 13px;
+      height: 13px;
+      display: block;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+    }
+
+    .type-chip .ko {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4b391a;
+    }
+
+    .type-chip .en {
+      font-size: 11px;
+      color: #5d6b60;
+    }
+
+    .nature-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 2px solid #b08b3f;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fffef8;
+      table-layout: fixed;
+    }
+
+    .nature-table thead th {
+      background: linear-gradient(180deg, #e66666, #bf3535);
+      color: #fff;
+      border: 1px solid #9e2f2f;
+      font-size: 12px;
+      padding: 8px 5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .nature-table thead .axis-cell {
+      background: linear-gradient(135deg, #4f7fc8 0 50%, #cc4b4b 50% 100%);
+      border-color: #7f4e8d;
+      color: #fff;
+    }
+
+    .nature-table tbody th {
+      background: linear-gradient(180deg, #7ea9ea, #4978c2);
+      color: #fff;
+      border: 1px solid #355f9b;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 5px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .nature-table td {
+      border: 1px solid #e3d0a0;
+      padding: 7px 4px;
+      font-size: 13px;
+      line-height: 1.3;
+      background: #fffdf6;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .nature-table .axis-cell {
+      min-width: 96px;
+    }
+
+    .nature-table .stat-head,
+    .nature-table .stat-row {
+      min-width: 92px;
+    }
+
+    .nature-table td.nature-cell {
+      min-width: 116px;
+      background: #fffdf6;
+    }
+
+    .nature-table td.nature-cell.neutral {
+      background: #edf1f5;
+      border-color: #cfd8e3;
+    }
+
+    .nature-table td.nature-cell.filtered {
+      opacity: 0.28;
+      filter: grayscale(35%);
+    }
+
+    .nature-table .nature-kr {
+      font-weight: 700;
+      color: #503b18;
+    }
+
+    .nature-table .nature-en {
+      color: #2f3d36;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .nature-table .stat-ko {
+      font-weight: 700;
+    }
+
+    .nature-table .stat-en {
+      color: #5b665f;
+      font-size: 12px;
+    }
+
+    .dex-card {
+      position: relative;
+      border: 2px solid #d6be7b;
+      border-radius: 10px;
+      background: #fffdf7;
+      padding: 8px 6px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      text-align: center;
+    }
+
+    .dex-card.has-stone {
+      overflow: visible;
+    }
+
+    .dex-card.unobtainable {
+      border-color: #9aa3af;
+      background: #dde1e6;
+      box-shadow: none;
+    }
+
+    .dex-card.unobtainable:hover {
+      transform: translateY(-1px);
+      border-color: #8f98a4;
+      box-shadow: 0 6px 10px rgba(70, 78, 90, 0.18);
+    }
+
+    .dex-card.unobtainable img {
+      background: #eceff3;
+      border-color: #bdc4ce;
+      filter: grayscale(100%);
+    }
+
+    .dex-card.unobtainable .dex-no,
+    .dex-card.unobtainable .dex-name,
+    .dex-card.unobtainable .dex-en {
+      color: #4b5663;
+    }
+
+    .dex-card:hover {
+      transform: translateY(-2px);
+      border-color: #d39a24;
+      box-shadow: 0 8px 14px rgba(138, 96, 13, 0.16);
+    }
+
+    .dex-card img {
+      width: 62px;
+      height: 62px;
+      image-rendering: auto;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 4px;
+      background: #fff5d8;
+      border-radius: 8px;
+      border: 1px solid #e5cf96;
+    }
+
+    .dex-no {
+      font-size: 12px;
+      font-weight: 700;
+      color: #34453d;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .dex-name {
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dex-en {
+      font-size: 11px;
+      color: #506259;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .excl-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+    }
+
+    .excl-dot.fr { background: #e44a4a; }
+    .excl-dot.lg { background: #35a86a; }
+    .excl-dot.none { background: #8e97a3; }
+
+    .stone-badges {
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      transform: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .dex-card img.stone-badge {
+      width: 28px;
+      height: 28px;
+      display: block;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      image-rendering: auto;
+      object-fit: contain;
+    }
+
+    .footer {
+      display: none;
+      padding: 0 14px 14px;
+      color: #ffe8e8;
+      text-align: center;
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 10, 10, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 20;
+    }
+
+    .overlay.open { display: flex; }
+
+    .detail {
+      width: min(860px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      border: 4px solid var(--border);
+      border-radius: 14px;
+      background: #fffdfa;
+      box-shadow: 0 18px 32px rgba(0, 0, 0, 0.25);
+      padding: 12px;
+    }
+
+    .detail-top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      border: 2px solid #e6d1a7;
+      border-radius: 10px;
+      background: #fff9eb;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .detail-top img {
+      width: 110px;
+      height: 110px;
+      image-rendering: auto;
+      object-fit: contain;
+      border: 2px solid #dcc28e;
+      border-radius: 12px;
+      background: #fff2cc;
+      flex: 0 0 auto;
+    }
+
+    .meta-no { font-size: 14px; font-weight: 700; color: #42554b; }
+    .meta-kr { font-size: 26px; font-weight: 700; line-height: 1.2; margin-top: 2px; }
+    .meta-en { font-size: 15px; color: #4d6057; margin-top: 4px; font-weight: 700; }
+
+    .detail-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .detail-tab {
+      border: 2px solid #b98f3d;
+      border-radius: 8px;
+      background: #fff3d7;
+      color: #6a4a1b;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .detail-tab.active {
+      background: linear-gradient(90deg, #e55a5a, #c73e3e);
+      border-color: #8a2a2a;
+      color: #fff;
+    }
+
+    .detail-pane { display: none; }
+    .detail-pane.open { display: block; }
+
+    .loc-section {
+      border: 2px solid #e7d3a7;
+      border-radius: 10px;
+      background: #fffdf8;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .loc-section h3 {
+      margin: 0 0 7px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #5e4a2a;
+    }
+
+    .loc-section.fr-box { border-color: #e3b5b5; background: #fff4f4; }
+    .loc-section.fr-box h3 { color: #9a2e2e; }
+    .loc-section.fr-box .loc-line { border-bottom-color: #efc9c9; }
+
+    .loc-section.lg-box { border-color: #9bdab8; background: #f2fff7; }
+    .loc-section.lg-box h3 { color: #1f7a4e; }
+    .loc-section.lg-box .loc-line { border-bottom-color: #c6ebd7; }
+
+    .loc-section.move-box {
+      border-color: #c9b47a;
+      background: #fffcf3;
+    }
+
+    .loc-section.tm-box {
+      border-color: #b7c7e6;
+      background: #f5f9ff;
+    }
+
+    .move-table-wrap {
+      border: 1px solid #d8c38f;
+      border-radius: 8px;
+      overflow: auto;
+      max-height: 32vh;
+      background: #fffefa;
+    }
+
+    .move-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 460px;
+      table-layout: fixed;
+    }
+
+    .move-table th,
+    .move-table td {
+      border-bottom: 1px dashed #e6d6b0;
+      padding: 6px 7px;
+      font-size: 12px;
+      line-height: 1.35;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .move-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f5e7c2;
+      color: #63461b;
+      border-bottom: 1px solid #cfb576;
+      font-weight: 700;
+    }
+
+    .move-table td:first-child,
+    .move-table th:first-child {
+      width: 88px;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .move-empty {
+      font-size: 13px;
+      font-weight: 700;
+      color: #6c7680;
+      padding: 6px 2px;
+    }
+
+    .loc-line {
+      display: block;
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 2px 0;
+      border-bottom: 1px dashed #e6d6b0;
+    }
+
+    .loc-line:last-child { border-bottom: 0; }
+
+    .detail-close {
+      width: 100%;
+      margin-top: 6px;
+      border: 2px solid #7a5a24;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #c88c1f, #e0b14d);
+      color: #fff;
+      padding: 9px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 960px) {
+      .dex-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .dex-stage { flex-direction: column; }
+      .bookmark-rail {
+        width: 100%;
+        flex: none;
+        flex-direction: row;
+        margin-top: 0;
+        margin-right: 0;
+      }
+      .bookmark {
+        border-right: 2px solid #7a1f1f;
+        border-radius: 10px;
+        text-align: center;
+        padding: 10px 8px;
+      }
+      .bookmark-subtabs {
+        flex-direction: row;
+        align-items: center;
+        margin-top: 0;
+        padding-left: 0;
+      }
+      .bookmark-subtag {
+        width: auto;
+        border-right: 2px solid #8d2a2a;
+        border-radius: 8px;
+        text-align: center;
+      }
+      .bookmark::after { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .dex-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .count { width: 100%; margin-left: 0; }
+      .detail-top { flex-direction: column; align-items: flex-start; }
+      .detail-top img { width: 94px; height: 94px; }
+      .meta-kr { font-size: 22px; }
+      .top-tools { gap: 6px; }
+      .bgm-controls { padding: 3px 5px; }
+      .bgm-toggle { padding: 4px 8px; font-size: 10px; }
+      .bgm-icon-btn { width: 28px; height: 24px; padding: 0; }
+      .bgm-volume { width: 58px; }
+      .type-chart th,
+      .type-chart td { font-size: 11px; padding: 4px 3px; }
+      .type-chart th.axis,
+      .type-chart th.row-head { min-width: 94px; }
+      .map-hover-label { font-size: 11px; padding: 3px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dex-stage">
+    <aside class="bookmark-rail">
+      <button class="bookmark active" data-category="pokemon" type="button">포켓몬</button>
+      <div id="pokemon-subtabs" class="bookmark-subtabs">
+        <button class="bookmark-subtag active" data-dex-scope="kanto" type="button">관동도감</button>
+        <button class="bookmark-subtag" data-dex-scope="national" type="button">전국도감</button>
+      </div>
+      <button class="bookmark" data-category="tools" type="button">도구</button>
+      <div id="tools-subtabs" class="bookmark-subtabs" style="display:none;">
+        <button class="bookmark-subtag active" data-tool-scope="evo" type="button">진화도구</button>
+        <button class="bookmark-subtag" data-tool-scope="key" type="button">중요한도구</button>
+        <button class="bookmark-subtag" data-tool-scope="tm" type="button">기술머신</button>
+        <button class="bookmark-subtag" data-tool-scope="hm" type="button">비전머신</button>
+      </div>
+      <button class="bookmark" data-category="nature" type="button">성격</button>
+      <button class="bookmark" data-category="type-chart" type="button">타입상성</button>
+      <button class="bookmark" data-category="map" type="button">지도</button>
+    </aside>
+
+    <div class="dex">
+    <header class="dex-top">
+      <div id="dex-title" class="title">FRLG POKEDEX<br>KANTO NO.001-151</div>
+      <div class="top-tools">
+        <div class="lights" aria-hidden="true">
+          <span class="lamp"></span>
+          <span class="lamp"></span>
+          <span class="lamp"></span>
+        </div>
+        <div class="bgm-controls">
+          <button id="bgm-gb-toggle" class="bgm-toggle" type="button" aria-label="GB 플레이어 OFF" title="GB 플레이어 OFF">GB 플레이어</button>
+          <button id="bgm-mute-toggle" class="bgm-toggle bgm-icon-btn" type="button" aria-label="음소거 OFF" title="음소거 OFF"></button>
+          <input id="bgm-volume" class="bgm-volume" type="range" min="0" max="1" step="0.05" value="0.45" aria-label="BGM 볼륨">
+        </div>
+      </div>
+    </header>
+
+    <section class="screen-wrap">
+      <div class="screen">
+        <div class="controls">
+          <input id="search" class="search" type="text" placeholder="번호/이름/영문 검색 (예: 025, 피카츄, Pikachu)">
+          <div id="count" class="count"></div>
+        </div>
+        <div class="grid-wrap">
+          <div id="dex-grid" class="dex-grid"></div>
+        </div>
+      </div>
+    </section>
+    <div id="footer" class="footer"></div>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay" aria-hidden="true">
+    <div class="detail" role="dialog" aria-modal="true" aria-label="상세 정보">
+      <div class="detail-top">
+        <img id="detail-img" alt="">
+        <div>
+          <div id="detail-no" class="meta-no"></div>
+          <div id="detail-kr" class="meta-kr"></div>
+          <div id="detail-en" class="meta-en"></div>
+        </div>
+      </div>
+
+      <div id="detail-tabs" class="detail-tabs">
+        <button class="detail-tab active" data-detail-tab="location" type="button">입수방법</button>
+        <button class="detail-tab" data-detail-tab="moves" type="button">배우는 기술</button>
+      </div>
+
+      <div id="detail-pane-location" class="detail-pane open">
+        <section class="loc-section fr-box">
+          <h3>FireRed 입수 위치</h3>
+          <div id="detail-fr"></div>
+        </section>
+
+        <section class="loc-section lg-box">
+          <h3>LeafGreen 입수 위치</h3>
+          <div id="detail-lg"></div>
+        </section>
+      </div>
+
+      <div id="detail-pane-moves" class="detail-pane">
+        <section class="loc-section move-box">
+          <h3>자력으로 배우는 기술 (Gen 3)</h3>
+          <div id="detail-move-levelup"></div>
+        </section>
+
+        <section class="loc-section move-box tm-box">
+          <h3>기술머신으로 배우는 기술 (Gen 3)</h3>
+          <div id="detail-move-tm"></div>
+        </section>
+      </div>
+
+      <button id="detail-close" class="detail-close" type="button">닫기</button>
+    </div>
+  </div>
+
+  <audio
+    id="bgm-audio"
+    src="./assets/audio/bgm.mp3"
+    data-normal-src="./assets/audio/bgm.mp3"
+    data-gb-src="./assets/audio/GB_bgm.mp3"
+    preload="auto"
+    loop
+  ></audio>
+
+  <script src="./frlg_pokedex_data.js"></script>
+  <script src="./frlg_national_data.js"></script>
+  <script src="./frlg_evolution_data.js"></script>
+  <script src="./frlg_move_data.js"></script>
+  <script src="./frlg_type_icons.js"></script>
+    <script>
+    (function () {
+      const NO_WILD = "No wild encounter (evolution/trade/event)";
+      const pokemonData = Array.isArray(window.FRLG_POKEDEX_DATA) ? window.FRLG_POKEDEX_DATA : [];
+      const nationalData = Array.isArray(window.FRLG_NATIONAL_DATA) ? window.FRLG_NATIONAL_DATA : [];
+      const evolutionData = window.FRLG_EVOLUTION_DATA && typeof window.FRLG_EVOLUTION_DATA === "object"
+        ? window.FRLG_EVOLUTION_DATA
+        : {};
+      const moveData = window.FRLG_MOVE_DATA && typeof window.FRLG_MOVE_DATA === "object"
+        ? window.FRLG_MOVE_DATA
+        : {};
+
+      const evoItems = [
+        {
+          no: 1,
+          kr: "달의돌",
+          en: "Moon Stone",
+          icon: "./assets/icons/items/moon-stone.png",
+          firered: [
+            "Mt. Moon B2F (Pickup) / 달맞이산 지하 2층 (줍기)",
+            "Rocket Warehouse (Pickup) / 로켓창고 (줍기)"
+          ],
+          leafgreen: [
+            "Mt. Moon B2F (Pickup) / 달맞이산 지하 2층 (줍기)",
+            "Rocket Warehouse (Pickup) / 로켓창고 (줍기)"
+          ]
+        },
+        {
+          no: 2,
+          kr: "불꽃의돌",
+          en: "Fire Stone",
+          icon: "./assets/icons/items/fire-stone.png",
+          firered: [
+            "Celadon Department Store 4F (Buy) / 무지개시티 백화점 4층 (구매)",
+            "Mt. Ember (Pickup) / 불꽃산 (줍기)"
+          ],
+          leafgreen: [
+            "Celadon Department Store 4F (Buy) / 무지개시티 백화점 4층 (구매)",
+            "Mt. Ember (Pickup) / 불꽃산 (줍기)"
+          ]
+        },
+        {
+          no: 3,
+          kr: "물의돌",
+          en: "Water Stone",
+          icon: "./assets/icons/items/water-stone.png",
+          firered: [
+            "Celadon Department Store 4F (Buy) / 무지개시티 백화점 4층 (구매)",
+            "Seafoam Islands (Hidden) / 쌍둥이섬 (숨겨진 아이템)"
+          ],
+          leafgreen: [
+            "Celadon Department Store 4F (Buy) / 무지개시티 백화점 4층 (구매)",
+            "Seafoam Islands (Hidden) / 쌍둥이섬 (숨겨진 아이템)"
+          ]
+        },
+        {
+          no: 4,
+          kr: "번개의돌",
+          en: "Thunder Stone",
+          icon: "./assets/icons/items/thunder-stone.png",
+          firered: [
+            "Celadon Department Store 4F (Buy) / 무지개시티 백화점 4층 (구매)",
+            "Power Plant (Hidden) / 발전소 (숨겨진 아이템)"
+          ],
+          leafgreen: [
+            "Celadon Department Store 4F (Buy) / 무지개시티 백화점 4층 (구매)",
+            "Power Plant (Hidden) / 발전소 (숨겨진 아이템)"
+          ]
+        },
+        {
+          no: 5,
+          kr: "리프의돌",
+          en: "Leaf Stone",
+          icon: "./assets/icons/items/leaf-stone.png",
+          firered: [
+            "Celadon Department Store 4F (Buy) / 무지개시티 백화점 4층 (구매)",
+            "Route 25 (Hidden) / 25번도로 (숨겨진 아이템)"
+          ],
+          leafgreen: [
+            "Celadon Department Store 4F (Buy) / 무지개시티 백화점 4층 (구매)",
+            "Route 25 (Hidden) / 25번도로 (숨겨진 아이템)"
+          ]
+        },
+        {
+          no: 6,
+          kr: "태양의돌",
+          en: "Sun Stone",
+          icon: "./assets/icons/items/sun-stone.png",
+          firered: [
+            "Sevii Islands (Pickup) / 칠섬 (줍기)",
+            "Trainer Tower (Prize) / 트레이너타워 (보상)"
+          ],
+          leafgreen: [
+            "Sevii Islands (Pickup) / 칠섬 (줍기)",
+            "Trainer Tower (Prize) / 트레이너타워 (보상)"
+          ]
+        },
+        {
+          no: 7,
+          kr: "왕의징표석",
+          en: "King's Rock",
+          icon: "./assets/icons/items/kings-rock.png",
+          firered: [
+            "Sevault Canyon (Pickup) / 7섬 협곡 (줍기)",
+            "Wild Poliwhirl (Held) / 야생 슈륙챙이 (지닌 아이템)"
+          ],
+          leafgreen: [
+            "Sevault Canyon (Pickup) / 7섬 협곡 (줍기)",
+            "Wild Poliwhirl (Held) / 야생 슈륙챙이 (지닌 아이템)"
+          ]
+        },
+        {
+          no: 8,
+          kr: "금속코트",
+          en: "Metal Coat",
+          icon: "./assets/icons/items/metal-coat.png",
+          firered: [
+            "Memorial Pillar (Pickup) / 기념비 (줍기)",
+            "Wild Magnemite (Held) / 야생 코일 (지닌 아이템)"
+          ],
+          leafgreen: [
+            "Memorial Pillar (Pickup) / 기념비 (줍기)",
+            "Wild Magnemite (Held) / 야생 코일 (지닌 아이템)"
+          ]
+        },
+        {
+          no: 9,
+          kr: "용의비늘",
+          en: "Dragon Scale",
+          icon: "./assets/icons/items/dragon-scale.png",
+          firered: [
+            "Water Path (Pickup) / 물길 (줍기)",
+            "Wild Horsea (Held) / 야생 쏘드라 (지닌 아이템)"
+          ],
+          leafgreen: [
+            "Water Path (Pickup) / 물길 (줍기)",
+            "Wild Horsea (Held) / 야생 쏘드라 (지닌 아이템)"
+          ]
+        },
+        {
+          no: 10,
+          kr: "업그레이드",
+          en: "Up-Grade",
+          icon: "./assets/icons/items/up-grade.png",
+          firered: [
+            "Silph Co. (Pickup) / 실프주식회사 (줍기)",
+            "Rocket Warehouse (Hidden) / 로켓창고 (숨겨진 아이템)"
+          ],
+          leafgreen: [
+            "Silph Co. (Pickup) / 실프주식회사 (줍기)",
+            "Rocket Warehouse (Hidden) / 로켓창고 (숨겨진 아이템)"
+          ]
+        }
+      ];
+
+      const keyItems = [
+        {
+          no: 1,
+          kr: "타운맵",
+          en: "Town Map",
+          icon: "./assets/icons/items/town-map.png",
+          firered: ["Pallet Town (From Rival's sister)"],
+          leafgreen: ["Pallet Town (From Rival's sister)"]
+        },
+        {
+          no: 2,
+          kr: "자전거",
+          en: "Bicycle",
+          icon: "./assets/icons/items/bicycle.png",
+          firered: ["Cerulean City Bike Shop (Trade Bike Voucher)"],
+          leafgreen: ["Cerulean City Bike Shop (Trade Bike Voucher)"]
+        },
+        {
+          no: 3,
+          kr: "동전지갑",
+          en: "Coin Case",
+          icon: "./assets/icons/items/coin-case.png",
+          firered: ["Celadon City Restaurant (NPC gift)"],
+          leafgreen: ["Celadon City Restaurant (NPC gift)"]
+        },
+        {
+          no: 4,
+          kr: "아이템파인더",
+          en: "Itemfinder",
+          icon: "./assets/icons/items/itemfinder.png",
+          firered: ["Route 11 Gate 2F (Aide reward, 30 species)"],
+          leafgreen: ["Route 11 Gate 2F (Aide reward, 30 species)"]
+        },
+        {
+          no: 5,
+          kr: "배틀서처",
+          en: "Vs. Seeker",
+          icon: "./assets/icons/items/vs-seeker.png",
+          firered: ["Vermilion City Pokemon Center (NPC gift)"],
+          leafgreen: ["Vermilion City Pokemon Center (NPC gift)"]
+        },
+        {
+          no: 6,
+          kr: "실프스코프",
+          en: "Silph Scope",
+          icon: "./assets/icons/items/silph-scope.png",
+          firered: ["Rocket Hideout B4F (Defeat Giovanni)"],
+          leafgreen: ["Rocket Hideout B4F (Defeat Giovanni)"]
+        },
+        {
+          no: 7,
+          kr: "리프트키",
+          en: "Lift Key",
+          icon: "./assets/icons/items/lift-key.png",
+          firered: ["Rocket Hideout B4F (Drop by Rocket Grunt)"],
+          leafgreen: ["Rocket Hideout B4F (Drop by Rocket Grunt)"]
+        },
+        {
+          no: 8,
+          kr: "카드키",
+          en: "Card Key",
+          icon: "./assets/icons/items/card-key.png",
+          firered: ["Silph Co. 5F (Pickup)"],
+          leafgreen: ["Silph Co. 5F (Pickup)"]
+        },
+        {
+          no: 9,
+          kr: "포켓플루트",
+          en: "Poke Flute",
+          icon: "./assets/icons/items/poke-flute.png",
+          firered: ["Lavender Town Pokemon Tower (Rescue Mr. Fuji)"],
+          leafgreen: ["Lavender Town Pokemon Tower (Rescue Mr. Fuji)"]
+        },
+        {
+          no: 10,
+          kr: "비밀열쇠",
+          en: "Secret Key",
+          icon: "./assets/icons/items/secret-key.png",
+          firered: ["Pokemon Mansion B1F (Pickup)"],
+          leafgreen: ["Pokemon Mansion B1F (Pickup)"]
+        },
+        {
+          no: 11,
+          kr: "차",
+          en: "Tea",
+          icon: "./assets/icons/items/tea.png",
+          firered: ["Celadon Mansion 1F (Old lady gift)"],
+          leafgreen: ["Celadon Mansion 1F (Old lady gift)"]
+        },
+        {
+          no: 12,
+          kr: "S.S.티켓",
+          en: "S.S. Ticket",
+          icon: "./assets/icons/items/ss-ticket.png",
+          firered: ["Cerulean City (From Bill)"],
+          leafgreen: ["Cerulean City (From Bill)"]
+        },
+        {
+          no: 13,
+          kr: "트라이패스",
+          en: "Tri-Pass",
+          icon: "./assets/icons/items/tri-pass.png",
+          firered: ["One Island Pokemon Center (From Celio)"],
+          leafgreen: ["One Island Pokemon Center (From Celio)"]
+        },
+        {
+          no: 14,
+          kr: "레인보우패스",
+          en: "Rainbow Pass",
+          icon: "./assets/icons/items/rainbow-pass.png",
+          firered: ["One Island Pokemon Center (After Ruby/Sapphire quest)"],
+          leafgreen: ["One Island Pokemon Center (After Ruby/Sapphire quest)"]
+        },
+        {
+          no: 15,
+          kr: "루비",
+          en: "Ruby",
+          icon: "./assets/icons/items/ruby.png",
+          firered: ["Mt. Ember (Pickup)"],
+          leafgreen: ["Mt. Ember (Pickup)"]
+        },
+        {
+          no: 16,
+          kr: "사파이어",
+          en: "Sapphire",
+          icon: "./assets/icons/items/sapphire.png",
+          firered: ["Dotted Hole / Rocket Warehouse event"],
+          leafgreen: ["Dotted Hole / Rocket Warehouse event"]
+        },
+        {
+          no: 17,
+          kr: "창고열쇠",
+          en: "Warehouse Key",
+          icon: "./assets/icons/items/warehouse-key.png",
+          firered: ["Five Island Meadow (Drop by Rocket Grunt)"],
+          leafgreen: ["Five Island Meadow (Drop by Rocket Grunt)"]
+        },
+        {
+          no: 18,
+          kr: "오박사의 소포",
+          en: "Oak's Parcel",
+          icon: "./assets/icons/items/oaks-parcel.png",
+          firered: ["Viridian City Poke Mart (Quest item)"],
+          leafgreen: ["Viridian City Poke Mart (Quest item)"]
+        },
+        {
+          no: 19,
+          kr: "비밀의호박",
+          en: "Old Amber",
+          icon: "./assets/icons/items/old-amber.png",
+          firered: ["Pewter Museum Back Door (From scientist)"],
+          leafgreen: ["Pewter Museum Back Door (From scientist)"]
+        },
+        {
+          no: 20,
+          kr: "금니",
+          en: "Gold Teeth",
+          icon: "./assets/icons/items/gold-teeth.png",
+          firered: ["Safari Zone (Warden's lost item)"],
+          leafgreen: ["Safari Zone (Warden's lost item)"]
+        },
+        {
+          no: 21,
+          kr: "러닝슈즈",
+          en: "Running Shoes",
+          icon: "./assets/icons/items/running-shoes.png",
+          firered: ["Route 3 Gate (Aide gift after delivering Oak's Parcel) / 3번도로 게이트 (오박사의 소포 전달 후 조수에게 선물)"],
+          leafgreen: ["Route 3 Gate (Aide gift after delivering Oak's Parcel) / 3번도로 게이트 (오박사의 소포 전달 후 조수에게 선물)"]
+        },
+        {
+          no: 22,
+          kr: "학습장치",
+          en: "Exp. Share",
+          icon: "./assets/icons/items/exp-share.png",
+          firered: ["Route 15 Gate 2F (Aide reward, 50 species)"],
+          leafgreen: ["Route 15 Gate 2F (Aide reward, 50 species)"]
+        }
+      ];
+
+      const tmItems = [
+        { no: 1, code: "TM01", kr: "힘껏펀치", en: "Focus Punch", icon: "./assets/icons/items/tm-ingame.png", firered: ["Silph. Co 5F"], leafgreen: ["Silph. Co 5F"] },
+        { no: 2, code: "TM02", kr: "드래곤클로", en: "Dragon Claw", icon: "./assets/icons/items/tm-ingame.png", firered: ["Victory Road"], leafgreen: ["Victory Road"] },
+        { no: 3, code: "TM03", kr: "물의파동", en: "Water Pulse", icon: "./assets/icons/items/tm-ingame.png", firered: ["Cerulean Gym"], leafgreen: ["Cerulean Gym"] },
+        { no: 4, code: "TM04", kr: "명상", en: "Calm Mind", icon: "./assets/icons/items/tm-ingame.png", firered: ["Saffron Gym"], leafgreen: ["Saffron Gym"] },
+        { no: 5, code: "TM05", kr: "울부짖기", en: "Roar", icon: "./assets/icons/items/tm-ingame.png", firered: ["Outside Mt. Moon Celadon Mart"], leafgreen: ["Outside Mt. Moon Celadon Mart"] },
+        { no: 6, code: "TM06", kr: "맹독", en: "Toxic", icon: "./assets/icons/items/tm-ingame.png", firered: ["Fuchsia Gym"], leafgreen: ["Fuchsia Gym"] },
+        { no: 7, code: "TM07", kr: "싸라기눈", en: "Hail", icon: "./assets/icons/items/tm-ingame.png", firered: ["Victory Road"], leafgreen: ["Victory Road"] },
+        { no: 8, code: "TM08", kr: "벌크업", en: "Bulk Up", icon: "./assets/icons/items/tm-ingame.png", firered: ["Silph. Co 7F"], leafgreen: ["Silph. Co 7F"] },
+        { no: 9, code: "TM09", kr: "기관총", en: "Bullet Seed", icon: "./assets/icons/items/tm-ingame.png", firered: ["Mt. Moon Entrance"], leafgreen: ["Mt. Moon Entrance"] },
+        { no: 10, code: "TM10", kr: "잠재파워", en: "Hidden Power", icon: "./assets/icons/items/tm-ingame.png", firered: ["Found with the PickUp Ability"], leafgreen: ["Found with the PickUp Ability"] },
+        { no: 11, code: "TM11", kr: "쾌청", en: "Sunny Day", icon: "./assets/icons/items/tm-ingame.png", firered: ["Safari Zone"], leafgreen: ["Safari Zone"] },
+        { no: 12, code: "TM12", kr: "도발", en: "Taunt", icon: "./assets/icons/items/tm-ingame.png", firered: ["TR Hideout 2B"], leafgreen: ["TR Hideout 2B"] },
+        { no: 13, code: "TM13", kr: "냉동빔", en: "Ice Beam", icon: "./assets/icons/items/tm-ingame.png", firered: ["Celadon Game Corner"], leafgreen: ["Celadon Game Corner"] },
+        { no: 14, code: "TM14", kr: "눈보라", en: "Blizzard", icon: "./assets/icons/items/tm-ingame.png", firered: ["Pokemon Mansion"], leafgreen: ["Pokemon Mansion"] },
+        { no: 15, code: "TM15", kr: "파괴광선", en: "Hyper Beam", icon: "./assets/icons/items/tm-ingame.png", firered: ["Celadon Mart"], leafgreen: ["Celadon Mart"] },
+        { no: 16, code: "TM16", kr: "빛의장막", en: "Light Screen", icon: "./assets/icons/items/tm-ingame.png", firered: ["Celadon Mart Roof"], leafgreen: ["Celadon Mart Roof"] },
+        { no: 17, code: "TM17", kr: "방어", en: "Protect", icon: "./assets/icons/items/tm-ingame.png", firered: ["Power Plant"], leafgreen: ["Power Plant"] },
+        { no: 18, code: "TM18", kr: "비바라기", en: "Rain Dance", icon: "./assets/icons/items/tm-ingame.png", firered: ["Route 15"], leafgreen: ["Route 15"] },
+        { no: 19, code: "TM19", kr: "기가드레인", en: "Giga Drain", icon: "./assets/icons/items/tm-ingame.png", firered: ["Celadon Gym"], leafgreen: ["Celadon Gym"] },
+        { no: 20, code: "TM20", kr: "신비의부적", en: "Safeguard", icon: "./assets/icons/items/tm-ingame.png", firered: ["Celadon Mart Roof"], leafgreen: ["Celadon Mart Roof"] },
+        { no: 21, code: "TM21", kr: "화풀이", en: "Frustration", icon: "./assets/icons/items/tm-ingame.png", firered: ["TR Hideout 3B"], leafgreen: ["TR Hideout 3B"] },
+        { no: 22, code: "TM22", kr: "솔라빔", en: "Solarbeam", icon: "./assets/icons/items/tm-ingame.png", firered: ["Pokemon Mansion"], leafgreen: ["Pokemon Mansion"] },
+        { no: 23, code: "TM23", kr: "아이언테일", en: "Iron Tail", icon: "./assets/icons/items/tm-ingame.png", firered: ["Celadon Game Corner"], leafgreen: ["Celadon Game Corner"] },
+        { no: 24, code: "TM24", kr: "10만볼트", en: "Thunderbolt", icon: "./assets/icons/items/tm-ingame.png", firered: ["Celadon Game Corner"], leafgreen: ["Celadon Game Corner"] },
+        { no: 25, code: "TM25", kr: "번개", en: "Thunder", icon: "./assets/icons/items/tm-ingame.png", firered: ["Power Plant"], leafgreen: ["Power Plant"] },
+        { no: 26, code: "TM26", kr: "지진", en: "Earthquake", icon: "./assets/icons/items/tm-ingame.png", firered: ["Viridian Gym"], leafgreen: ["Viridian Gym"] },
+        { no: 27, code: "TM27", kr: "은혜갚기", en: "Return", icon: "./assets/icons/items/tm-ingame.png", firered: ["Route 12"], leafgreen: ["Route 12"] },
+        { no: 28, code: "TM28", kr: "구멍파기", en: "Dig", icon: "./assets/icons/items/tm-ingame.png", firered: ["Cerulean City, Celadon Mart"], leafgreen: ["Cerulean City, Celadon Mart"] },
+        { no: 29, code: "TM29", kr: "사이코키네시스", en: "Psychic", icon: "./assets/icons/items/tm-ingame.png", firered: ["Saffron City"], leafgreen: ["Saffron City"] },
+        { no: 30, code: "TM30", kr: "섀도볼", en: "Shadow Ball", icon: "./assets/icons/items/tm-ingame.png", firered: ["Celadon Game Corner"], leafgreen: ["Celadon Game Corner"] },
+        { no: 31, code: "TM31", kr: "깨트리기", en: "Brick Break", icon: "./assets/icons/items/tm-ingame.png", firered: ["SS Anne, Celadon Mart"], leafgreen: ["SS Anne, Celadon Mart"] },
+        { no: 32, code: "TM32", kr: "그림자분신", en: "Double Team", icon: "./assets/icons/items/tm-ingame.png", firered: ["Safari Zone"], leafgreen: ["Safari Zone"] },
+        { no: 33, code: "TM33", kr: "리플렉터", en: "Reflect", icon: "./assets/icons/items/tm-ingame.png", firered: ["SS Anne 1B, Celadon Mart Roof"], leafgreen: ["SS Anne 1B, Celadon Mart Roof"] },
+        { no: 34, code: "TM34", kr: "전격파", en: "Shock Wave", icon: "./assets/icons/items/tm-ingame.png", firered: ["Vermilion Gym"], leafgreen: ["Vermilion Gym"] },
+        { no: 35, code: "TM35", kr: "화염방사", en: "Flamethrower", icon: "./assets/icons/items/tm-ingame.png", firered: ["Celadon Game Corner"], leafgreen: ["Celadon Game Corner"] },
+        { no: 36, code: "TM36", kr: "오물폭탄", en: "Sludge Bomb", icon: "./assets/icons/items/tm-ingame.png", firered: ["Rocket HQ - Island 5"], leafgreen: ["Rocket HQ - Island 5"] },
+        { no: 37, code: "TM37", kr: "모래바람", en: "Sandstorm", icon: "./assets/icons/items/tm-ingame.png", firered: ["Victory Road"], leafgreen: ["Victory Road"] },
+        { no: 38, code: "TM38", kr: "불대문자", en: "Fire Blast", icon: "./assets/icons/items/tm-ingame.png", firered: ["Silph Co. 7F, Cinnabar Gym"], leafgreen: ["Silph Co. 7F, Cinnabar Gym"] },
+        { no: 39, code: "TM39", kr: "암석봉인", en: "Rock Tomb", icon: "./assets/icons/items/tm-ingame.png", firered: ["Pewter Gym, Silph Co. 4F"], leafgreen: ["Pewter Gym, Silph Co. 4F"] },
+        { no: 40, code: "TM40", kr: "제비반환", en: "Aerial Ace", icon: "./assets/icons/items/tm-ingame.png", firered: ["Route 9"], leafgreen: ["Route 9"] },
+        { no: 41, code: "TM41", kr: "괴롭히기", en: "Torment", icon: "./assets/icons/items/tm-ingame.png", firered: ["Silph Co. 4F"], leafgreen: ["Silph Co. 4F"] },
+        { no: 42, code: "TM42", kr: "객기", en: "Facade", icon: "./assets/icons/items/tm-ingame.png", firered: ["Rock Altar, Island 6"], leafgreen: ["Rock Altar, Island 6"] },
+        { no: 43, code: "TM43", kr: "비밀의힘", en: "Secret Power", icon: "./assets/icons/items/tm-ingame.png", firered: ["Celadon Mart, Route 24"], leafgreen: ["Celadon Mart, Route 24"] },
+        { no: 44, code: "TM44", kr: "잠자기", en: "Rest", icon: "./assets/icons/items/tm-ingame.png", firered: ["Route 9"], leafgreen: ["Route 9"] },
+        { no: 45, code: "TM45", kr: "헤롱헤롱", en: "Attract", icon: "./assets/icons/items/tm-ingame.png", firered: ["Route 24, Celadon Mart"], leafgreen: ["Route 24, Celadon Mart"] },
+        { no: 46, code: "TM46", kr: "도둑질", en: "Thief", icon: "./assets/icons/items/tm-ingame.png", firered: ["Mt. Moon B2"], leafgreen: ["Mt. Moon B2"] },
+        { no: 47, code: "TM47", kr: "강철날개", en: "Steel Wing", icon: "./assets/icons/items/tm-ingame.png", firered: ["Safari Zone"], leafgreen: ["Safari Zone"] },
+        { no: 48, code: "TM48", kr: "스킬스왑", en: "Skill Swap", icon: "./assets/icons/items/tm-ingame.png", firered: ["Route 12"], leafgreen: ["Route 12"] },
+        { no: 49, code: "TM49", kr: "가로채기", en: "Snatch", icon: "./assets/icons/items/tm-ingame.png", firered: ["TR Hideout B4"], leafgreen: ["TR Hideout B4"] },
+        { no: 50, code: "TM50", kr: "오버히트", en: "Overheat", icon: "./assets/icons/items/tm-ingame.png", firered: ["Victory Road"], leafgreen: ["Victory Road"] }
+      ];
+
+      const hmItems = [
+        { no: 51, code: "HM01", kr: "풀베기", en: "Cut", icon: "./assets/icons/items/hm-ingame.png", firered: ["SS Anne"], leafgreen: ["SS Anne"] },
+        { no: 52, code: "HM02", kr: "공중날기", en: "Fly", icon: "./assets/icons/items/hm-ingame.png", firered: ["Route 16"], leafgreen: ["Route 16"] },
+        { no: 53, code: "HM03", kr: "파도타기", en: "Surf", icon: "./assets/icons/items/hm-ingame.png", firered: ["Safari Zone"], leafgreen: ["Safari Zone"] },
+        { no: 54, code: "HM04", kr: "괴력", en: "Strength", icon: "./assets/icons/items/hm-ingame.png", firered: ["Fuchsia City"], leafgreen: ["Fuchsia City"] },
+        { no: 55, code: "HM05", kr: "플래시", en: "Flash", icon: "./assets/icons/items/hm-ingame.png", firered: ["Route 2 Gate 2F (Aide reward, 10 species)"], leafgreen: ["Route 2 Gate 2F (Aide reward, 10 species)"] },
+        { no: 56, code: "HM06", kr: "바위깨기", en: "Rock Smash", icon: "./assets/icons/items/hm-ingame.png", firered: ["One Island (Ember Spa)"], leafgreen: ["One Island (Ember Spa)"] },
+        { no: 57, code: "HM07", kr: "폭포오르기", en: "Waterfall", icon: "./assets/icons/items/hm-ingame.png", firered: ["Icefall Cave"], leafgreen: ["Icefall Cave"] }
+      ];
+      
+
+      const natureStatKo = {
+        attack: "공격(A)",
+        defense: "방어(B)",
+        spAttack: "특공(C)",
+        spDefense: "특방(D)",
+        speed: "스피드(S)",
+        none: "없음"
+      };
+
+      const natureStatEn = {
+        attack: "Attack",
+        defense: "Defense",
+        spAttack: "Sp. Atk",
+        spDefense: "Sp. Def",
+        speed: "Speed",
+        none: "None"
+      };
+
+      const natureData = [
+        { no: 1, kr: "노력", en: "Hardy", up: "none", down: "none" },
+        { no: 2, kr: "외로움", en: "Lonely", up: "attack", down: "defense" },
+        { no: 3, kr: "용감", en: "Brave", up: "attack", down: "speed" },
+        { no: 4, kr: "고집", en: "Adamant", up: "attack", down: "spAttack" },
+        { no: 5, kr: "개구쟁이", en: "Naughty", up: "attack", down: "spDefense" },
+        { no: 6, kr: "대담", en: "Bold", up: "defense", down: "attack" },
+        { no: 7, kr: "온순", en: "Docile", up: "none", down: "none" },
+        { no: 8, kr: "무사태평", en: "Relaxed", up: "defense", down: "speed" },
+        { no: 9, kr: "장난꾸러기", en: "Impish", up: "defense", down: "spAttack" },
+        { no: 10, kr: "촐랑", en: "Lax", up: "defense", down: "spDefense" },
+        { no: 11, kr: "조심", en: "Modest", up: "spAttack", down: "attack" },
+        { no: 12, kr: "의젓", en: "Mild", up: "spAttack", down: "defense" },
+        { no: 13, kr: "냉정", en: "Quiet", up: "spAttack", down: "speed" },
+        { no: 14, kr: "수줍음", en: "Bashful", up: "none", down: "none" },
+        { no: 15, kr: "덜렁", en: "Rash", up: "spAttack", down: "spDefense" },
+        { no: 16, kr: "차분", en: "Calm", up: "spDefense", down: "attack" },
+        { no: 17, kr: "얌전", en: "Gentle", up: "spDefense", down: "defense" },
+        { no: 18, kr: "건방", en: "Sassy", up: "spDefense", down: "speed" },
+        { no: 19, kr: "신중", en: "Careful", up: "spDefense", down: "spAttack" },
+        { no: 20, kr: "변덕", en: "Quirky", up: "none", down: "none" },
+        { no: 21, kr: "겁쟁이", en: "Timid", up: "speed", down: "attack" },
+        { no: 22, kr: "성급", en: "Hasty", up: "speed", down: "defense" },
+        { no: 23, kr: "명랑", en: "Jolly", up: "speed", down: "spAttack" },
+        { no: 24, kr: "천진난만", en: "Naive", up: "speed", down: "spDefense" },
+        { no: 25, kr: "성실", en: "Serious", up: "none", down: "none" }
+      ];
+      const natureStatsOrder = ["attack", "defense", "spAttack", "spDefense", "speed"];
+      const neutralNatureByStat = {
+        attack: "Hardy",
+        defense: "Docile",
+        spAttack: "Bashful",
+        spDefense: "Quirky",
+        speed: "Serious"
+      };
+      const mapImageSrc = "./assets/maps/KantoTownMap_x4.png";
+      const mapPlaces = [
+        { type: "city", x: 28.2, y: 76.7, ko: "태초마을", en: "Pallet Town" },
+        { type: "city", x: 28.3, y: 61.5, ko: "상록시티", en: "Viridian City" },
+        { type: "city", x: 28.2, y: 42.1, ko: "회색시티", en: "Pewter City" },
+        { type: "city", x: 60.9, y: 36.0, ko: "블루시티", en: "Cerulean City" },
+        { type: "city", x: 60.4, y: 50.6, ko: "노랑시티", en: "Saffron City" },
+        { type: "city", x: 50.3, y: 50.6, ko: "무지개시티", en: "Celadon City" },
+        { type: "city", x: 60.4, y: 66.8, ko: "갈색시티", en: "Vermilion City" },
+        { type: "city", x: 74.0, y: 52.2, ko: "보라타운", en: "Lavender Town" },
+        { type: "city", x: 54.1, y: 80.0, ko: "연분홍시티", en: "Fuchsia City" },
+        { type: "city", x: 29.2, y: 89.3, ko: "홍련섬", en: "Cinnabar Island" },
+        { type: "landmark", x: 42.6, y: 35.8, ko: "달맞이산", en: "Mt. Moon" },
+        { type: "landmark", x: 68.6, y: 43.7, ko: "암석터널", en: "Rock Tunnel" },
+        { type: "landmark", x: 74.5, y: 35.8, ko: "발전소", en: "Power Plant" },
+        { type: "landmark", x: 27.8, y: 52.4, ko: "디그다동굴", en: "Diglett's Cave" },
+        { type: "landmark", x: 49.5, y: 79.4, ko: "사파리존", en: "Safari Zone" },
+        { type: "landmark", x: 22.5, y: 91.0, ko: "쌍둥이섬", en: "Seafoam Islands" },
+        { type: "landmark", x: 27.8, y: 47.2, ko: "상록숲", en: "Viridian Forest" },
+        { type: "landmark", x: 20.8, y: 42.3, ko: "챔피언로드", en: "Victory Road" },
+        { type: "landmark", x: 20.2, y: 34.6, ko: "석영고원", en: "Indigo Plateau" },
+        { type: "landmark", x: 80.3, y: 86.3, ko: "4섬", en: "Four Island" },
+        { type: "landmark", x: 72.4, y: 81.7, ko: "1섬", en: "One Island" },
+        { type: "landmark", x: 86.3, y: 79.5, ko: "7섬", en: "Seven Island" },
+        { type: "landmark", x: 33.8, y: 89.8, ko: "외딴섬", en: "Outcast Island" }
+      ];
+      const mapRoutes = [
+        { ko: "1번도로", en: "Route 1", path: [[28.2, 76.7], [28.2, 61.2]] },
+        { ko: "2번도로", en: "Route 2", path: [[28.2, 61.2], [28.2, 42.1]] },
+        { ko: "3번도로", en: "Route 3", path: [[28.2, 40.7], [42.6, 40.7]] },
+        { ko: "4번도로", en: "Route 4", path: [[42.6, 36.8], [60.9, 36.8]] },
+        { ko: "5번도로", en: "Route 5", path: [[60.9, 36.0], [60.4, 50.6]] },
+        { ko: "6번도로", en: "Route 6", path: [[61.2, 50.6], [61.2, 66.8]] },
+        { ko: "7번도로", en: "Route 7", path: [[50.3, 50.6], [60.4, 50.6]] },
+        { ko: "8번도로", en: "Route 8", path: [[60.4, 50.6], [74.0, 52.2]] },
+        { ko: "9번도로", en: "Route 9", path: [[60.4, 50.6], [66.7, 39.0]] },
+        { ko: "10번도로", en: "Route 10", path: [[66.7, 39.0], [68.6, 43.7], [74.0, 52.2]] },
+        { ko: "11번도로", en: "Route 11", path: [[60.4, 66.8], [74.0, 52.2]] },
+        { ko: "12번도로", en: "Route 12", path: [[74.0, 52.2], [74.0, 64.0]] },
+        { ko: "13번도로", en: "Route 13", path: [[74.0, 64.0], [74.0, 73.5]] },
+        { ko: "14번도로", en: "Route 14", path: [[74.0, 73.5], [70.0, 77.0]] },
+        { ko: "15번도로", en: "Route 15", path: [[70.0, 77.0], [66.0, 80.0]] },
+        { ko: "16번도로", en: "Route 16", path: [[50.3, 50.6], [49.2, 58.0], [47.4, 63.5]] },
+        { ko: "17번도로", en: "Route 17", path: [[47.4, 63.5], [47.2, 70.4]] },
+        { ko: "18번도로", en: "Route 18", path: [[47.2, 70.4], [54.1, 80.0]] },
+        { ko: "19번도로", en: "Route 19", path: [[54.1, 80.0], [50.0, 86.0], [49.2, 89.3]] },
+        { ko: "20번도로", en: "Route 20", path: [[49.2, 89.3], [40.0, 92.0], [29.2, 89.3], [22.5, 91.0]] },
+        { ko: "21번도로", en: "Route 21", path: [[29.2, 89.3], [28.2, 76.7]] },
+        { ko: "22번도로", en: "Route 22", path: [[25.8, 59.8], [21.0, 59.8]] },
+        { ko: "23번도로", en: "Route 23", path: [[21.0, 59.8], [20.8, 42.3], [20.2, 34.6]] },
+        { ko: "24번도로", en: "Route 24", path: [[60.9, 36.0], [77.5, 33.5]] },
+        { ko: "25번도로", en: "Route 25", path: [[77.5, 33.5], [74.8, 30.2], [72.0, 29.8]] }
+      ];
+      const mapPriorityZones = [
+        { x1: 18.2, y1: 31.3, x2: 24.2, y2: 37.5, ko: "석영고원", en: "Indigo Plateau" },
+        { x1: 18.2, y1: 37.5, x2: 24.2, y2: 45.9, ko: "챔피언로드", en: "Victory Road" },
+        { x1: 18.0, y1: 45.9, x2: 24.8, y2: 58.7, ko: "23번도로", en: "Route 23" },
+        { x1: 28.0, y1: 39.6, x2: 42.8, y2: 42.6, ko: "3번도로", en: "Route 3" },
+        { x1: 43.0, y1: 34.5, x2: 46.8, y2: 39.4, ko: "달맞이산", en: "Mt. Moon" },
+        { x1: 58.9, y1: 34.0, x2: 63.2, y2: 38.8, ko: "블루시티", en: "Cerulean City" },
+        { x1: 58.4, y1: 48.2, x2: 62.6, y2: 53.4, ko: "노랑시티", en: "Saffron City" },
+        { x1: 59.4, y1: 38.9, x2: 62.2, y2: 51.6, ko: "5번도로", en: "Route 5" },
+        { x1: 42.6, y1: 35.0, x2: 62.2, y2: 39.6, ko: "4번도로", en: "Route 4" },
+        { x1: 26.1, y1: 45.2, x2: 30.2, y2: 49.5, ko: "상록숲", en: "Viridian Forest" },
+        { x1: 26.1, y1: 49.8, x2: 30.2, y2: 54.8, ko: "디그다동굴", en: "Diglett's Cave" },
+        { x1: 27.0, y1: 59.8, x2: 30.8, y2: 63.9, ko: "상록시티", en: "Viridian City" },
+        { x1: 20.6, y1: 58.8, x2: 25.9, y2: 63.0, ko: "22번도로", en: "Route 22" }
+      ];
+      const typeOrder = [
+        "normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel",
+        "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "dark"
+      ];
+      const typeEffectiveness = {
+        normal: { rock: 0.5, ghost: 0, steel: 0.5 },
+        fighting: { normal: 2, flying: 0.5, poison: 0.5, rock: 2, bug: 0.5, ghost: 0, steel: 2, psychic: 0.5, ice: 2, dark: 2 },
+        flying: { fighting: 2, rock: 0.5, bug: 2, steel: 0.5, grass: 2, electric: 0.5 },
+        poison: { poison: 0.5, ground: 0.5, rock: 0.5, ghost: 0.5, steel: 0, grass: 2 },
+        ground: { flying: 0, poison: 2, rock: 2, bug: 0.5, steel: 2, fire: 2, grass: 0.5, electric: 2 },
+        rock: { fighting: 0.5, flying: 2, ground: 0.5, bug: 2, steel: 0.5, fire: 2, ice: 2 },
+        bug: { fighting: 0.5, flying: 0.5, poison: 0.5, ghost: 0.5, steel: 0.5, fire: 0.5, grass: 2, psychic: 2, dark: 2 },
+        ghost: { normal: 0, ghost: 2, steel: 0.5, psychic: 2, dark: 0.5 },
+        steel: { rock: 2, steel: 0.5, fire: 0.5, water: 0.5, electric: 0.5, ice: 2 },
+        fire: { rock: 0.5, bug: 2, steel: 2, fire: 0.5, water: 0.5, grass: 2, ice: 2, dragon: 0.5 },
+        water: { ground: 2, rock: 2, fire: 2, water: 0.5, grass: 0.5, dragon: 0.5 },
+        grass: { flying: 0.5, poison: 0.5, ground: 2, rock: 2, bug: 0.5, steel: 0.5, fire: 0.5, water: 2, grass: 0.5, dragon: 0.5 },
+        electric: { flying: 2, ground: 0, water: 2, grass: 0.5, electric: 0.5, dragon: 0.5 },
+        psychic: { fighting: 2, poison: 2, steel: 0.5, psychic: 0.5, dark: 0 },
+        ice: { flying: 2, ground: 2, steel: 0.5, fire: 0.5, water: 0.5, grass: 2, ice: 0.5, dragon: 2 },
+        dragon: { steel: 0.5, dragon: 2 },
+        dark: { fighting: 0.5, ghost: 2, steel: 0.5, psychic: 2, dark: 0.5 }
+      };
+
+      const typeInfo = {
+        normal: { ko: "노말", en: "Normal" },
+        fighting: { ko: "격투", en: "Fighting" },
+        flying: { ko: "비행", en: "Flying" },
+        poison: { ko: "독", en: "Poison" },
+        ground: { ko: "땅", en: "Ground" },
+        rock: { ko: "바위", en: "Rock" },
+        bug: { ko: "벌레", en: "Bug" },
+        ghost: { ko: "고스트", en: "Ghost" },
+        steel: { ko: "강철", en: "Steel" },
+        fire: { ko: "불꽃", en: "Fire" },
+        water: { ko: "물", en: "Water" },
+        electric: { ko: "전기", en: "Electric" },
+        grass: { ko: "풀", en: "Grass" },
+        ice: { ko: "얼음", en: "Ice" },
+        psychic: { ko: "에스퍼", en: "Psychic" },
+        dragon: { ko: "드래곤", en: "Dragon" },
+        dark: { ko: "악", en: "Dark" }
+      };
+      const typeIconColor = {
+        normal: "#A8A77A",
+        fighting: "#C22E28",
+        flying: "#A98FF3",
+        poison: "#A33EA1",
+        ground: "#E2BF65",
+        rock: "#B6A136",
+        bug: "#A6B91A",
+        ghost: "#735797",
+        steel: "#B7B7CE",
+        fire: "#EE8130",
+        water: "#6390F0",
+        electric: "#F7D02C",
+        grass: "#7AC74C",
+        ice: "#96D9D6",
+        psychic: "#F95587",
+        dragon: "#6F35FC",
+        dark: "#705746"
+      };
+      const typeIconDataMap = window.FRLG_TYPE_ICON_DATA && typeof window.FRLG_TYPE_ICON_DATA === "object"
+        ? window.FRLG_TYPE_ICON_DATA
+        : {};
+      const physicalAttackTypes = ["normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel"];
+      const specialAttackTypes = ["fire", "water", "grass", "electric", "psychic", "ice", "dragon", "dark"];
+
+      const nameByNo = {};
+      const pokemonByNo = {};
+      nationalData.forEach((p) => {
+        nameByNo[p.no] = { en: p.en, ko: p.kr };
+        pokemonByNo[p.no] = p;
+      });
+      pokemonData.forEach((p) => {
+        if (!nameByNo[p.no]) {
+          nameByNo[p.no] = { en: p.en, ko: p.kr };
+        }
+        if (!pokemonByNo[p.no]) {
+          pokemonByNo[p.no] = p;
+        }
+      });
+
+      const gridEl = document.getElementById("dex-grid");
+      const countEl = document.getElementById("count");
+      const footerEl = document.getElementById("footer");
+      const searchEl = document.getElementById("search");
+      const controlsEl = document.querySelector(".controls");
+      const bookmarks = Array.from(document.querySelectorAll(".bookmark"));
+      const dexTitleEl = document.getElementById("dex-title");
+      const pokemonSubtabsEl = document.getElementById("pokemon-subtabs");
+      const pokemonSubtabs = pokemonSubtabsEl ? Array.from(pokemonSubtabsEl.querySelectorAll(".bookmark-subtag")) : [];
+      const toolsSubtabsEl = document.getElementById("tools-subtabs");
+      const toolsSubtabs = toolsSubtabsEl ? Array.from(toolsSubtabsEl.querySelectorAll(".bookmark-subtag")) : [];
+
+      const overlay = document.getElementById("overlay");
+      const detailImg = document.getElementById("detail-img");
+      const detailNo = document.getElementById("detail-no");
+      const detailKr = document.getElementById("detail-kr");
+      const detailEn = document.getElementById("detail-en");
+      const detailFr = document.getElementById("detail-fr");
+      const detailLg = document.getElementById("detail-lg");
+      const detailTabsEl = document.getElementById("detail-tabs");
+      const detailTabButtons = detailTabsEl ? Array.from(detailTabsEl.querySelectorAll(".detail-tab")) : [];
+      const detailPaneLocation = document.getElementById("detail-pane-location");
+      const detailPaneMoves = document.getElementById("detail-pane-moves");
+      const detailMoveLevelup = document.getElementById("detail-move-levelup");
+      const detailMoveTm = document.getElementById("detail-move-tm");
+      const detailClose = document.getElementById("detail-close");
+      const bgmAudio = document.getElementById("bgm-audio");
+      const bgmGbToggle = document.getElementById("bgm-gb-toggle");
+      const bgmMuteToggle = document.getElementById("bgm-mute-toggle");
+      const bgmVolume = document.getElementById("bgm-volume");
+
+      let category = "pokemon";
+      let dexScope = "kanto";
+      let toolScope = "evo";
+      let query = "";
+      let typeChartSelection = null;
+
+      const methodKo = {
+        "Walk": "걷기",
+        "Surf": "파도타기",
+        "Old Rod": "낡은낚싯대",
+        "Good Rod": "좋은낚싯대",
+        "Super Rod": "대단한낚싯대",
+        "Rock Smash": "바위깨기",
+        "Trade": "NPC 교환",
+        "Prize": "경품 교환",
+        "Gift": "선물",
+        "Static": "고정개체",
+        "Only One": "고정개체",
+        "Poke Flute": "포켓플루트",
+        "Pokeflute": "포켓플루트",
+        "Bonus Disc": "보너스디스크",
+        "Colosseum Bonus Disc Jpn": "보너스디스크",
+        "Roaming Grass": "배회",
+        "Gift Egg": "알 선물",
+        "Unknown": "기타"
+      };
+
+      const exactKo = {
+        "Pallet Town": "태초마을",
+        "Viridian City": "상록시티",
+        "Pewter City": "회색시티",
+        "Cerulean City": "블루시티",
+        "Vermilion City": "갈색시티",
+        "Celadon City": "무지개시티",
+        "Fuchsia City": "연분홍시티",
+        "Saffron City": "노랑시티",
+        "Cinnabar Island": "홍련섬",
+        "Viridian Forest": "상록숲",
+        "Power Plant": "발전소",
+        "Digletts Cave": "디그다동굴",
+        "S.S. Anne": "상트앙느호",
+        "Kanto Pokecenter": "관동 포켓몬센터",
+        "Birth Island": "탄생의섬",
+        "No wild encounter (evolution/trade/event)": "야생 출현 없음 (진화/교환/이벤트)",
+        "Celadon City Game Corner Prize Exchange": "무지개시티 게임코너 경품교환소",
+        "Cerulean City Trade House - Give Poliwhirl": "블루시티 교환의 집 - 수륙챙이 제시",
+        "Kanto Route 2 Trade House - Give Abra": "관동 2번도로 교환의 집 - 캐이시 제시",
+        "Kanto Route 18 Gate 2f - Give Golduck": "관동 18번도로 게이트 2층 - 골덕 제시",
+        "Kanto Route 18 Gate 2f - Give Slowbro": "관동 18번도로 게이트 2층 - 야도란 제시",
+        "Vermilion City Trade House - Give Spearow": "갈색시티 교환의 집 - 깨비참 제시",
+        "Kanto Route 5 Gate - Give Nidoran Male": "관동 5번도로 게이트 - 니드런♂ 제시",
+        "Kanto Route 5 Gate - Give Nidoran Female": "관동 5번도로 게이트 - 니드런♀ 제시",
+        "Kanto Route 11 Gate 2f - Give Nidorino": "관동 11번도로 게이트 2층 - 니드리노 제시",
+        "Kanto Route 11 Gate 2f - Give Nidorina": "관동 11번도로 게이트 2층 - 니드리나 제시",
+        "Cinnabar Island Pokemon Lab Reception - Give Raichu": "홍련섬 포켓몬연구소 접수처 - 라이츄 제시",
+        "Cinnabar Island Pokemon Lab Reception - Give Venonat": "홍련섬 포켓몬연구소 접수처 - 콘팡 제시",
+        "Cinnabar Island Pokemon Lab Experimental Room - Give Ponyta": "홍련섬 포켓몬연구소 실험실 - 포니타 제시"
+      };
+
+      function esc(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function padNo(n) {
+        return String(n).padStart(3, "0");
+      }
+
+      function pokemonIconUrl(no) {
+        return "./assets/icons/pokemon/official-artwork/" + no + ".png";
+      }
+
+      const stoneIconMap = {
+        moon: "./assets/icons/items/moon-stone.png",
+        fire: "./assets/icons/items/fire-stone.png",
+        water: "./assets/icons/items/water-stone.png",
+        thunder: "./assets/icons/items/thunder-stone.png",
+        leaf: "./assets/icons/items/leaf-stone.png",
+        sun: "./assets/icons/items/sun-stone.png",
+        kingrock: "./assets/icons/items/kings-rock.png",
+        metalcoat: "./assets/icons/items/metal-coat.png",
+        dragonscale: "./assets/icons/items/dragon-scale.png",
+        upgrade: "./assets/icons/items/up-grade.png",
+        deepseatooth: "./assets/icons/items/deep-sea-tooth.png",
+        deepseascale: "./assets/icons/items/deep-sea-scale.png",
+        link: "./assets/icons/items/linking-cord.png"
+      };
+
+      const stoneEvolutionMap = {
+        26: ["thunder"],
+        31: ["moon"],
+        34: ["moon"],
+        36: ["moon"],
+        38: ["fire"],
+        40: ["moon"],
+        45: ["leaf"],
+        59: ["fire"],
+        62: ["water"],
+        71: ["leaf"],
+        91: ["water"],
+        103: ["leaf"],
+        121: ["water"],
+        134: ["water"],
+        135: ["thunder"],
+        136: ["fire"],
+        182: ["sun"],
+        186: ["kingrock"],
+        192: ["sun"],
+        199: ["kingrock"],
+        208: ["metalcoat"],
+        212: ["metalcoat"],
+        230: ["dragonscale"],
+        233: ["upgrade"]
+      };
+
+      const tradeEvolutionSet = {
+        65: true,
+        68: true,
+        76: true,
+        94: true
+      };
+
+      const badgeLabelMap = {
+        moon: "Moon Stone",
+        fire: "Fire Stone",
+        water: "Water Stone",
+        thunder: "Thunder Stone",
+        leaf: "Leaf Stone",
+        sun: "Sun Stone",
+        kingrock: "King's Rock",
+        metalcoat: "Metal Coat",
+        dragonscale: "Dragon Scale",
+        upgrade: "Up-Grade",
+        deepseatooth: "Deep Sea Tooth",
+        deepseascale: "Deep Sea Scale",
+        link: "Link Cable"
+      };
+
+      const heldTradeItemBadgeMap = {
+        "kings-rock": "kingrock",
+        "metal-coat": "metalcoat",
+        "dragon-scale": "dragonscale",
+        "up-grade": "upgrade",
+        "deep-sea-tooth": "deepseatooth",
+        "deep-sea-scale": "deepseascale"
+      };
+
+      const evoItemEn = {
+        "moon-stone": "Moon Stone",
+        "fire-stone": "Fire Stone",
+        "water-stone": "Water Stone",
+        "thunder-stone": "Thunder Stone",
+        "leaf-stone": "Leaf Stone",
+        "sun-stone": "Sun Stone",
+        "kings-rock": "King's Rock",
+        "metal-coat": "Metal Coat",
+        "dragon-scale": "Dragon Scale",
+        "up-grade": "Up-Grade",
+        "deep-sea-tooth": "Deep Sea Tooth",
+        "deep-sea-scale": "Deep Sea Scale"
+      };
+
+      const evoItemKo = {
+        "moon-stone": "달의돌",
+        "fire-stone": "불꽃의돌",
+        "water-stone": "물의돌",
+        "thunder-stone": "천둥의돌",
+        "leaf-stone": "리프의돌",
+        "sun-stone": "태양의돌",
+        "kings-rock": "왕의징표석",
+        "metal-coat": "금속코트",
+        "dragon-scale": "용의비늘",
+        "up-grade": "업그레이드",
+        "deep-sea-tooth": "심해의이빨",
+        "deep-sea-scale": "심해의비늘"
+      };
+
+      function titleSlug(s) {
+        return String(s || "")
+          .split("-")
+          .filter(Boolean)
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(" ");
+      }
+
+      function evolutionConditionTexts(detail) {
+        const d = detail || {};
+        const trigger = d.trigger || "unknown";
+        const en = [];
+        const ko = [];
+
+        if (trigger === "use-item") {
+          const itemEn = evoItemEn[d.item] || titleSlug(d.item || "item");
+          const itemKo = evoItemKo[d.item] || itemEn;
+          en.push("use " + itemEn);
+          ko.push(itemKo + " 사용");
+        } else if (trigger === "trade") {
+          en.push("trade");
+          ko.push("교환");
+        } else if (trigger === "level-up") {
+          en.push("level up");
+          ko.push("레벨업");
+        } else if (trigger === "shed") {
+          en.push("special evolution (empty slot + extra Pokeball)");
+          ko.push("특수 진화 (빈 자리 + 몬스터볼 여유)");
+        } else {
+          const t = titleSlug(trigger);
+          en.push(t || "special evolution");
+          ko.push(t || "특수 진화");
+        }
+
+        if (d.min_level != null) {
+          en.push("Lv." + d.min_level);
+          ko.push("Lv." + d.min_level);
+        }
+        if (d.item && trigger !== "use-item") {
+          const itemEn = evoItemEn[d.item] || titleSlug(d.item);
+          const itemKo = evoItemKo[d.item] || itemEn;
+          en.push(itemEn);
+          ko.push(itemKo);
+        }
+        if (d.held_item) {
+          const holdEn = evoItemEn[d.held_item] || titleSlug(d.held_item);
+          const holdKo = evoItemKo[d.held_item] || holdEn;
+          en.push("while holding " + holdEn);
+          ko.push(holdKo + " 지닌 채");
+        }
+        if (d.min_happiness != null) {
+          en.push("high friendship (" + d.min_happiness + "+)");
+          ko.push("친밀도 높음 (" + d.min_happiness + "+)");
+        }
+        if (d.min_beauty != null) {
+          en.push("high beauty (" + d.min_beauty + "+)");
+          ko.push("아름다움 높음 (" + d.min_beauty + "+)");
+        }
+        if (d.time_of_day) {
+          const tod = String(d.time_of_day).toLowerCase();
+          const todKo = tod === "day" ? "낮" : (tod === "night" ? "밤" : tod);
+          en.push("at " + tod);
+          ko.push(todKo + "에");
+        }
+        if (d.relative_physical_stats === 1) {
+          en.push("Attack > Defense");
+          ko.push("공격 > 방어");
+        } else if (d.relative_physical_stats === 0) {
+          en.push("Attack = Defense");
+          ko.push("공격 = 방어");
+        } else if (d.relative_physical_stats === -1) {
+          en.push("Attack < Defense");
+          ko.push("공격 < 방어");
+        }
+
+        return { en: en.join(", "), ko: ko.join(", ") };
+      }
+
+      function evolutionLines(entry) {
+        if (category !== "pokemon") return [];
+        const rows = evolutionData[String(entry.no)] || evolutionData[entry.no];
+        if (!Array.isArray(rows) || !rows.length) return [];
+
+        return rows.map((row) => {
+          const from = nameByNo[row.from] || { en: "#" + padNo(row.from), ko: "#" + padNo(row.from) };
+          const to = nameByNo[row.to] || { en: entry.en, ko: entry.kr };
+          const cond = evolutionConditionTexts(row.detail);
+          return (
+            "Obtain by evolution: " + from.en + " -> " + to.en + " (" + cond.en + ")" +
+            " / 진화로 획득: " + from.ko + " -> " + to.ko + " (" + cond.ko + ")"
+          );
+        });
+      }
+
+      function tradeHeldBadgeKeys(no) {
+        const rows = evolutionData[String(no)] || evolutionData[no];
+        if (!Array.isArray(rows) || !rows.length) return [];
+        const keys = new Set();
+
+        rows.forEach((row) => {
+          const d = row && row.detail ? row.detail : null;
+          if (!d || d.trigger !== "trade") return;
+          keys.add("link");
+          if (d.held_item) {
+            const itemKey = heldTradeItemBadgeMap[d.held_item];
+            if (itemKey) keys.add(itemKey);
+          }
+        });
+
+        return Array.from(keys);
+      }
+
+      function activePokemonList() {
+        if (dexScope === "national" && nationalData.length) return nationalData;
+        return pokemonData;
+      }
+
+      function activeToolList() {
+        if (toolScope === "key") return keyItems;
+        if (toolScope === "tm") return tmItems;
+        if (toolScope === "hm") return hmItems;
+        return evoItems;
+      }
+
+      function activeList() {
+        if (category === "pokemon") return activePokemonList();
+        if (category === "tools") return activeToolList();
+        if (category === "nature") return natureData;
+        if (category === "type-chart") return [];
+        if (category === "map") return [];
+        return [];
+      }
+
+      function syncDexHeader() {
+        if (!dexTitleEl) return;
+        if (category === "pokemon") {
+          if (dexScope === "national" && nationalData.length) {
+            dexTitleEl.innerHTML = "FRLG POKEDEX<br>NATIONAL NO.001-386";
+          } else {
+            dexTitleEl.innerHTML = "FRLG POKEDEX<br>KANTO NO.001-151";
+          }
+          return;
+        }
+        if (category === "nature") {
+          dexTitleEl.innerHTML = "FRLG NATURE<br>25 NATURES";
+          return;
+        }
+        if (category === "tools") {
+          if (toolScope === "key") {
+            dexTitleEl.innerHTML = "FRLG KEY ITEMS<br>ITEM NO.01-" + String(keyItems.length).padStart(2, "0");
+            return;
+          }
+          if (toolScope === "tm") {
+            dexTitleEl.innerHTML = "FRLG TECHNICAL MACHINES<br>TM NO.01-50";
+            return;
+          }
+          if (toolScope === "hm") {
+            dexTitleEl.innerHTML = "FRLG HIDDEN MACHINES<br>HM NO.01-" + String(hmItems.length).padStart(2, "0");
+            return;
+          }
+          dexTitleEl.innerHTML = "FRLG EVOLUTION ITEMS<br>ITEM NO.01-10";
+          return;
+        }
+        if (category === "map") {
+          dexTitleEl.innerHTML = "FRLG REGION MAP<br>KANTO & SEVII";
+          return;
+        }
+        if (category === "type-chart") {
+          dexTitleEl.innerHTML = "FRLG TYPE CHART<br>GEN 3 (NO FAIRY)";
+          return;
+        }
+        dexTitleEl.innerHTML = "FRLG POKEDEX";
+      }
+
+      function syncPokemonSubtabs() {
+        if (pokemonSubtabsEl) {
+          pokemonSubtabsEl.style.display = category === "pokemon" ? "flex" : "none";
+          pokemonSubtabs.forEach((tab) => {
+            tab.classList.toggle("active", tab.dataset.dexScope === dexScope);
+          });
+        }
+        if (toolsSubtabsEl) {
+          toolsSubtabsEl.style.display = category === "tools" ? "flex" : "none";
+          toolsSubtabs.forEach((tab) => {
+            tab.classList.toggle("active", tab.dataset.toolScope === toolScope);
+          });
+        }
+      }
+
+      function syncSearchPlaceholder() {
+        if (!searchEl) return;
+        if (category === "pokemon") {
+          searchEl.placeholder = "번호/이름/영문 검색 (예: 025, 피카츄, Pikachu)";
+          return;
+        }
+        if (category === "nature") {
+          searchEl.placeholder = "성격/영문/능력치 검색 (예: 명랑, Jolly, 스피드)";
+          return;
+        }
+        if (category === "tools") {
+          if (toolScope === "tm") {
+            searchEl.placeholder = "TM 번호/이름 검색 (예: TM24, Thunderbolt)";
+            return;
+          }
+          if (toolScope === "hm") {
+            searchEl.placeholder = "HM 번호/이름 검색 (예: HM03, 파도타기)";
+            return;
+          }
+          if (toolScope === "key") {
+            searchEl.placeholder = "중요한도구 번호/이름 검색";
+            return;
+          }
+          searchEl.placeholder = "진화도구 번호/이름 검색";
+          return;
+        }
+        if (category === "map") {
+          searchEl.placeholder = "지도 탭에서는 검색을 사용하지 않습니다.";
+          return;
+        }
+        if (category === "type-chart") {
+          searchEl.placeholder = "타입상성 탭에서는 검색을 사용하지 않습니다.";
+          return;
+        }
+        searchEl.placeholder = "번호/이름/영문 검색 (예: 01, 달의돌, Moon Stone)";
+      }
+
+      function syncControlsVisibility() {
+        if (!controlsEl) return;
+        controlsEl.style.display = (category === "nature" || category === "map" || category === "type-chart") ? "none" : "flex";
+      }
+
+      function match(entry, q) {
+        if (!q) return true;
+        if (category === "type-chart") return true;
+        if (category === "map") return true;
+        if (category === "nature") {
+          const upKo = natureStatKo[entry.up] || "";
+          const upEn = natureStatEn[entry.up] || "";
+          const downKo = natureStatKo[entry.down] || "";
+          const downEn = natureStatEn[entry.down] || "";
+          const text = [
+            String(entry.no),
+            entry.kr || "",
+            entry.en || "",
+            upKo,
+            upEn,
+            downKo,
+            downEn
+          ].join(" ").toLowerCase();
+          return text.includes(q);
+        }
+        const no = padNo(entry.no);
+        const rawNo = String(entry.no);
+        const code = (entry.code || "").toLowerCase();
+        const k = (entry.kr || "").toLowerCase();
+        const e = (entry.en || "").toLowerCase();
+        return no.includes(q) || rawNo.includes(q) || code.includes(q) || k.includes(q) || e.includes(q);
+      }
+
+      function normalizeKoText(input) {
+        let s = String(input || "");
+        const ruleList = [
+          [/Colosseum Bonus Disc Jpn/gi, "보너스디스크"],
+          [/Bonus Disc/gi, "보너스디스크"],
+          [/Aide gift after delivering Oak's Parcel/gi, "오박사의 소포 전달 후 조수에게 선물"],
+          [/Aide reward,\s*(\d+)\s*species/gi, "조수 보상 (도감 $1종)"],
+          [/After Ruby\/Sapphire quest/gi, "루비/사파이어 이벤트 이후"],
+          [/From Rival's sister/gi, "라이벌의 누나에게 받기"],
+          [/Trade Bike Voucher/gi, "자전거 교환권 제시"],
+          [/Old lady gift/gi, "할머니에게 받기"],
+          [/Rescue Mr\.?\s*Fuji/gi, "후지 노인 구출"],
+          [/Defeat Giovanni/gi, "비주기 격파"],
+          [/Drop by Rocket Grunt/gi, "로켓단 조무래기에게 획득"],
+          [/Warden's lost item/gi, "사파리원장 분실물"],
+          [/Quest item/gi, "퀘스트 아이템"],
+          [/NPC gift/gi, "NPC 선물"],
+          [/From Bill/gi, "빌에게 받기"],
+          [/From Celio/gi, "세비오에게 받기"],
+          [/From scientist/gi, "과학자에게 받기"],
+          [/Found with the PickUp Ability/gi, "픽업 특성으로 획득"],
+          [/Only One/gi, "고정개체"],
+          [/Static/gi, "고정개체"],
+          [/Gift Egg/gi, "알 선물"],
+          [/Poke Flute|Pokeflute/gi, "포켓플루트"],
+          [/Roaming Grass/gi, "배회"],
+          [/Trade/gi, "교환"],
+          [/Prize/gi, "보상"],
+          [/Gift/gi, "선물"],
+          [/Pickup/gi, "줍기"],
+          [/Hidden/gi, "숨겨진 아이템"],
+          [/\bBuy\b/gi, "구매"],
+          [/Walk/gi, "걷기"],
+          [/Surf/gi, "파도타기"],
+          [/Old Rod/gi, "낡은낚싯대"],
+          [/Good Rod/gi, "좋은낚싯대"],
+          [/Super Rod/gi, "대단한낚싯대"],
+          [/Rock Smash/gi, "바위깨기"],
+          [/Silph\.?\s*Co\.?/gi, "실프주식회사"],
+          [/TR Hideout/gi, "로켓단아지트"],
+          [/Rocket HQ/gi, "로켓단아지트"],
+          [/Rocket Hideout/gi, "로켓단아지트"],
+          [/Rocket Warehouse/gi, "로켓창고"],
+          [/Department Store/gi, "백화점"],
+          [/Celadon Mart/gi, "무지개시티 백화점"],
+          [/Celadon Mansion/gi, "무지개맨션"],
+          [/Bike Shop/gi, "자전거상점"],
+          [/Game Corner Prize Exchange/gi, "게임코너 경품교환소"],
+          [/Game Corner/gi, "게임코너"],
+          [/Poke Mart|Pok[eé] Mart/gi, "프렌들리숍"],
+          [/Pokemon Center|Pokecenter/gi, "포켓몬센터"],
+          [/Pokemon Tower/gi, "포켓몬타워"],
+          [/Pokemon Mansion/gi, "포켓몬저택"],
+          [/Pokemon Lab/gi, "포켓몬연구소"],
+          [/Fighting Dojo/gi, "격투도장"],
+          [/Cerulean Cave/gi, "블루동굴"],
+          [/Victory Road/gi, "챔피언로드"],
+          [/Safari Zone/gi, "사파리존"],
+          [/Seafoam Islands/gi, "쌍둥이섬"],
+          [/Icefall Cave/gi, "얼음폭포동굴"],
+          [/Digletts Cave|Diglett's Cave/gi, "디그다동굴"],
+          [/Rock Tunnel/gi, "암석터널"],
+          [/Mt\.?\s*Moon/gi, "달맞이산"],
+          [/Mt\.?\s*Ember/gi, "불꽃산"],
+          [/Pallet Town/gi, "태초마을"],
+          [/Viridian City/gi, "상록시티"],
+          [/Pewter City/gi, "회색시티"],
+          [/Cerulean City/gi, "블루시티"],
+          [/Vermilion City/gi, "갈색시티"],
+          [/Celadon City/gi, "무지개시티"],
+          [/Fuchsia City/gi, "연분홍시티"],
+          [/Saffron City/gi, "노랑시티"],
+          [/Cinnabar Island/gi, "홍련섬"],
+          [/Viridian Forest/gi, "상록숲"],
+          [/Power Plant/gi, "발전소"],
+          [/S\.?S\.?\s*Anne|Ss Anne/gi, "상트앙느호"],
+          [/One Island/gi, "1섬"],
+          [/Two Island/gi, "2섬"],
+          [/Three Island/gi, "3섬"],
+          [/Four Island/gi, "4섬"],
+          [/Five Island/gi, "5섬"],
+          [/Six Island/gi, "6섬"],
+          [/Seven Island/gi, "7섬"],
+          [/Island\s+(\d+)/gi, "$1섬"],
+          [/Five Isle Meadow/gi, "5섬초원"],
+          [/Bond Bridge/gi, "본드브리지"],
+          [/Ruin Valley/gi, "유적계곡"],
+          [/Cape Brink/gi, "케이프브링크"],
+          [/Treasure Beach/gi, "보물해변"],
+          [/Sevault Canyon/gi, "세보트캐니언"],
+          [/Water Path/gi, "물길"],
+          [/Water Labyrinth/gi, "물미로"],
+          [/Green Path/gi, "그린패스"],
+          [/Pattern Bush/gi, "패턴부시"],
+          [/Canyon Entrance/gi, "협곡입구"],
+          [/Kindle Road/gi, "킨들로드"],
+          [/Memorial Pillar/gi, "기념비"],
+          [/Resort Gorgeous/gi, "리조트고저스"],
+          [/Tanoby Ruins/gi, "타노비유적"],
+          [/Trainer Tower/gi, "트레이너타워"],
+          [/Dotted Hole/gi, "점자동굴"],
+          [/Rock Altar/gi, "바위산 제단"],
+          [/Birth Island/gi, "탄생의섬"],
+          [/Navel Rock/gi, "배꼽바위"],
+          [/Outcast Island/gi, "외딴섬"],
+          [/Kanto Sea Route (\d+)/gi, "관동 바다길 $1"],
+          [/Kanto Route (\d+)/gi, "관동 $1번도로"],
+          [/\bRoute (\d+)\b/gi, "$1번도로"],
+          [/\bSouth\b/gi, "남쪽"],
+          [/\bNorth\b/gi, "북쪽"],
+          [/\bEast\b/gi, "동쪽"],
+          [/\bWest\b/gi, "서쪽"],
+          [/towards?/gi, "방면"],
+          [/\bGate\b/gi, "게이트"],
+          [/\bEntrance\b/gi, "입구"],
+          [/\bReception\b/gi, "접수처"],
+          [/\bExperimental Room\b/gi, "실험실"],
+          [/\bRoom\b/gi, "방"],
+          [/\bPort\b/gi, "항구"],
+          [/\bOutside\b/gi, "외부"],
+          [/\bevent\b/gi, "이벤트"],
+          [/\bA\b(?=\s*\()/g, "A구역"],
+          [/\bB([1-9])F\b/gi, "지하 $1층"],
+          [/\b([1-9])F\b/gi, "$1층"],
+          [/\b([1-9])B\b/gi, "지하 $1층"]
+        ];
+        ruleList.forEach((rule) => {
+          s = s.replace(rule[0], rule[1]);
+        });
+        s = s.replace(/\s{2,}/g, " ").trim();
+        return s;
+      }
+
+      function toKoMethod(methods) {
+        return normalizeKoText(methods)
+          .split("/")
+          .map((token) => {
+            const t = token.trim();
+            const m = t.match(/^([A-Za-z가-힣 ]+)(\s+\d+%)?$/);
+            if (!m) return t;
+            const base = m[1].trim();
+            const pct = m[2] || "";
+            return (methodKo[base] || base) + pct;
+          })
+          .join("/");
+      }
+
+      function toKoLocation(enLoc) {
+        const normalized = String(enLoc || "").replace(/\s+Area$/, "");
+        if (exactKo[normalized]) return exactKo[normalized];
+
+        let s = normalized;
+        s = s.replace(/^Kanto Sea Route (\d+)$/, "관동 바다길 $1");
+        s = s.replace(/^Kanto Route (\d+)$/, "관동 $1번도로");
+        s = s.replace(/^Kanto Route (\d+) (.+)$/, "관동 $1번도로 $2");
+        s = s.replace(/^Kanto Safari Zone Area 1 East$/, "관동 사파리존 1구역 동쪽");
+        s = s.replace(/^Kanto Safari Zone Area 2 North$/, "관동 사파리존 2구역 북쪽");
+        s = s.replace(/^Kanto Safari Zone Area 3 West$/, "관동 사파리존 3구역 서쪽");
+        s = s.replace(/^Kanto Safari Zone Middle$/, "관동 사파리존 중앙");
+        s = s.replace(/^Kanto\s+/, "관동 ");
+
+        const pairs = [
+          ["Pokemon Tower", "포켓몬타워"],
+          ["Pokemon Mansion", "포켓몬저택"],
+          ["Victory Road", "챔피언로드"],
+          ["Safari Zone", "사파리존"],
+          ["Cerulean Cave", "블루동굴"],
+          ["Seafoam Islands", "쌍둥이섬"],
+          ["Icefall Cave", "얼음폭포동굴"],
+          ["Mt Ember", "불꽃산"],
+          ["Mt Moon", "달맞이산"],
+          ["Rock Tunnel", "암석터널"],
+          ["Digletts Cave", "디그다동굴"],
+          ["Pallet Town", "태초마을"],
+          ["Viridian City", "상록시티"],
+          ["Pewter City", "회색시티"],
+          ["Cerulean City", "블루시티"],
+          ["Vermilion City", "갈색시티"],
+          ["Celadon City", "무지개시티"],
+          ["Fuchsia City", "연분홍시티"],
+          ["Saffron City", "노랑시티"],
+          ["Cinnabar Island", "홍련섬"],
+          ["Viridian Forest", "상록숲"],
+          ["Power Plant", "발전소"],
+          ["Pokecenter", "포켓몬센터"],
+          ["Pokemon Center", "포켓몬센터"],
+          ["Birth Island", "탄생의섬"],
+          ["Berry Forest", "베리숲"],
+          ["Bond Bridge", "본드브리지"],
+          ["Five Isle Meadow", "5섬초원"],
+          ["Ruin Valley", "유적계곡"],
+          ["Cape Brink", "케이프브링크"],
+          ["Treasure Beach", "보물해변"],
+          ["Sevault Canyon", "세보트캐니언"],
+          ["Water Path", "물길"],
+          ["Water Labyrinth", "물미로"],
+          ["Five Island", "5섬"],
+          ["Four Island", "4섬"],
+          ["One Island", "1섬"],
+          ["Outcast Island", "외딴섬"],
+          ["Memorial Pillar", "기념비"],
+          ["Resort Gorgeous", "리조트고저스"],
+          ["Tanoby Ruins", "타노비유적"],
+          ["Trainer Tower", "트레이너타워"],
+          ["Green Path", "그린패스"],
+          ["Pattern Bush", "패턴부시"],
+          ["Canyon Entrance", "협곡입구"],
+          ["Kindle Road", "킨들로드"],
+          ["Lost Cave Item Rooms", "로스트케이브 아이템방"],
+          ["Lost Cave Room", "로스트케이브 방"],
+          ["Roaming Kanto", "관동 배회"],
+          ["Navel Rock", "배꼽바위"],
+          ["Three Isle Port", "3섬항구"],
+          ["Dilford Chamber", "딜포드 체임버"],
+          ["Liptoo Chamber", "립투 체임버"],
+          ["Monean Chamber", "모네안 체임버"],
+          ["Rixy Chamber", "릭시 체임버"],
+          ["Scufib Chamber", "스큐핍 체임버"],
+          ["Viapos Chamber", "비아포스 체임버"],
+          ["Weepth Chamber", "윕스 체임버"],
+          ["Kanto Altering Cave", "관동 변화동굴"],
+          ["Ss Anne", "상트앙느호"]
+        ];
+        pairs.forEach((pair) => {
+          s = s.replaceAll(pair[0], pair[1]);
+        });
+
+        s = s.replace(/\bSouth\b/gi, "남쪽");
+        s = s.replace(/\bNorth\b/gi, "북쪽");
+        s = s.replace(/\bEast\b/gi, "동쪽");
+        s = s.replace(/\bWest\b/gi, "서쪽");
+        s = s.replace(/\bB1F\b/g, "지하 1층");
+        s = s.replace(/\bB2F\b/g, "지하 2층");
+        s = s.replace(/\bB3F\b/g, "지하 3층");
+        s = s.replace(/\bB4F\b/g, "지하 4층");
+        s = s.replace(/\b1f\b/gi, "1층");
+        s = s.replace(/\b2f\b/gi, "2층");
+        s = s.replace(/\b3f\b/gi, "3층");
+        s = s.replace(/\b4f\b/gi, "4층");
+        s = s.replace(/towards?/gi, "방면");
+        return normalizeKoText(s);
+      }
+
+      function hasCatchable(raw) {
+        return !!raw && raw !== NO_WILD;
+      }
+
+      function buildObtainableMap() {
+        const obtainable = {};
+        const numbers = Object.keys(pokemonByNo).map(Number);
+
+        numbers.forEach((no) => {
+          const p = pokemonByNo[no];
+          obtainable[no] = hasCatchable(p.firered) || hasCatchable(p.leafgreen);
+        });
+
+        let changed = true;
+        while (changed) {
+          changed = false;
+
+          Object.keys(evolutionData).forEach((toNoRaw) => {
+            const toNo = Number(toNoRaw);
+            if (obtainable[toNo]) return;
+
+            const rows = evolutionData[toNoRaw];
+            if (!Array.isArray(rows)) return;
+
+            for (const row of rows) {
+              if (obtainable[row.from]) {
+                obtainable[toNo] = true;
+                changed = true;
+                break;
+              }
+            }
+          });
+        }
+
+        return obtainable;
+      }
+
+      const obtainableByNo = buildObtainableMap();
+
+      function isUnobtainablePokemon(no) {
+        return !obtainableByNo[no];
+      }
+
+      function pokemonLocationLines(raw) {
+        if (!raw) return [];
+        if (raw === NO_WILD) {
+          return [NO_WILD + " / " + exactKo[NO_WILD]];
+        }
+        return raw.split(/,\s+/).map((seg) => {
+          const m = seg.match(/^(.*)\s\((.*)\)$/);
+          if (!m) {
+            return seg + " / " + toKoLocation(seg);
+          }
+          const enLoc = m[1].trim();
+          const enMethods = m[2].trim();
+          const koLoc = toKoLocation(enLoc);
+          const koMethods = toKoMethod(enMethods);
+          return enLoc + " (" + enMethods + ") / " + koLoc + " (" + koMethods + ")";
+        });
+      }
+
+      function detailLines(entry, version) {
+        const raw = entry[version];
+        let base;
+        if (Array.isArray(raw)) {
+          if (category === "tools") {
+            base = raw.map((line) => {
+              if (String(line).includes(" / ")) {
+                const parts = String(line).split(" / ");
+                if (parts.length >= 2) {
+                  const left = parts[0];
+                  const right = parts.slice(1).join(" / ");
+                  if (/[가-힣]/.test(right)) {
+                    return left + " / " + normalizeKoText(right);
+                  }
+                }
+              }
+              const m = String(line).match(/^(.*)\s\((.*)\)$/);
+              if (!m) return String(line) + " / " + toKoLocation(String(line));
+              const enLoc = m[1].trim();
+              const enMethods = m[2].trim();
+              return enLoc + " (" + enMethods + ") / " + toKoLocation(enLoc) + " (" + toKoMethod(enMethods) + ")";
+            });
+          } else {
+            base = raw;
+          }
+        } else {
+          base = pokemonLocationLines(raw);
+        }
+        const evo = evolutionLines(entry);
+        return evo.length ? evo.concat(base) : base;
+      }
+
+      function setDetailTab(tabName, isPokemon) {
+        const activeTab = isPokemon && tabName === "moves" ? "moves" : "location";
+        if (detailPaneLocation) detailPaneLocation.classList.toggle("open", activeTab === "location");
+        if (detailPaneMoves) detailPaneMoves.classList.toggle("open", isPokemon && activeTab === "moves");
+
+        detailTabButtons.forEach((btn) => {
+          const tab = btn.dataset.detailTab || "location";
+          btn.classList.toggle("active", tab === activeTab);
+        });
+      }
+
+      function moveLevelLabel(lv) {
+        const n = Number(lv);
+        if (!Number.isFinite(n)) return "-";
+        if (n <= 0) return "진화";
+        return "Lv." + n;
+      }
+
+      function renderMoveTable(rows, firstColLabel, firstColKey, emptyText) {
+        if (!Array.isArray(rows) || !rows.length) {
+          return "<div class='move-empty'>" + esc(emptyText) + "</div>";
+        }
+        const body = rows.map((row) => {
+          const first = firstColKey === "lv" ? moveLevelLabel(row.lv) : String(row[firstColKey] || "-");
+          const kr = row.kr || row.en || "-";
+          const en = row.en || row.kr || "-";
+          return (
+            "<tr>" +
+              "<td>" + esc(first) + "</td>" +
+              "<td>" + esc(kr) + "</td>" +
+              "<td>" + esc(en) + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+
+        return (
+          "<div class='move-table-wrap'>" +
+            "<table class='move-table'>" +
+              "<thead><tr><th>" + esc(firstColLabel) + "</th><th>기술명 (한글)</th><th>Move (English)</th></tr></thead>" +
+              "<tbody>" + body + "</tbody>" +
+            "</table>" +
+          "</div>"
+        );
+      }
+
+      function renderMovePanels(entry) {
+        if (!detailMoveLevelup || !detailMoveTm) return;
+        const noKey = String(entry.no);
+        const moves = moveData[noKey] || moveData[entry.no] || { levelUp: [], tm: [] };
+        const levelRows = Array.isArray(moves.levelUp) ? moves.levelUp : [];
+        const tmRows = Array.isArray(moves.tm) ? moves.tm : [];
+
+        detailMoveLevelup.innerHTML = renderMoveTable(levelRows, "레벨", "lv", "자력으로 배우는 기술이 없습니다.");
+        detailMoveTm.innerHTML = renderMoveTable(tmRows, "TM", "code", "기술머신으로 배우는 기술이 없습니다.");
+      }
+
+      function renderNatureTable(list, q) {
+        function typeChip(typeKey) {
+          function darkenHex(hex, ratio) {
+            const m = String(hex || "").trim().match(/^#?([0-9a-fA-F]{6})$/);
+            if (!m) return "#555555";
+            const raw = m[1];
+            const r = Math.max(0, Math.min(255, Math.floor(parseInt(raw.slice(0, 2), 16) * ratio)));
+            const g = Math.max(0, Math.min(255, Math.floor(parseInt(raw.slice(2, 4), 16) * ratio)));
+            const b = Math.max(0, Math.min(255, Math.floor(parseInt(raw.slice(4, 6), 16) * ratio)));
+            const toHex = (n) => n.toString(16).padStart(2, "0");
+            return "#" + toHex(r) + toHex(g) + toHex(b);
+          }
+
+          const info = typeInfo[typeKey];
+          if (!info) return "";
+          const icon = typeIconDataMap[typeKey] || "";
+          const chipColor = typeIconColor[typeKey] || "#8a8a8a";
+          const chipBg = chipColor + "22";
+          const chipDeep = darkenHex(chipColor, 0.68);
+          return (
+            "<span class='type-chip' style='--type-color:" + esc(chipColor) + ";--type-bg:" + esc(chipBg) + ";--type-deep:" + esc(chipDeep) + ";'>" +
+              (icon ? "<span class='type-icon-ball'><img loading='lazy' src='" + esc(icon) + "' alt='" + esc(info.en) + " icon'></span>" : "") +
+              "<span class='ko'>" + esc(info.ko) + "</span>" +
+              "<span class='en'>" + esc(info.en) + "</span>" +
+            "</span>"
+          );
+        }
+
+        const typePanel =
+          "<div class='nature-type-panel'>" +
+            "<div class='nature-type-block'>" +
+              "<div class='nature-type-title'>특수공격타입</div>" +
+              "<div class='nature-type-list'>" + specialAttackTypes.map(typeChip).join("") + "</div>" +
+            "</div>" +
+            "<div class='nature-type-block'>" +
+              "<div class='nature-type-title'>물리공격타입</div>" +
+              "<div class='nature-type-list'>" + physicalAttackTypes.map(typeChip).join("") + "</div>" +
+            "</div>" +
+          "</div>";
+
+        const hasQuery = !!q;
+        const matchedSet = new Set(list.map((entry) => entry.no));
+
+        function findNature(upStat, downStat) {
+          if (upStat === downStat) {
+            const neutralEn = neutralNatureByStat[upStat];
+            return natureData.find((n) => n.en === neutralEn) || null;
+          }
+          return natureData.find((n) => n.up === upStat && n.down === downStat) || null;
+        }
+
+        const headCells = natureStatsOrder.map((stat) => {
+          return "<th class='stat-head'>" + esc(natureStatKo[stat]) + "</th>";
+        }).join("");
+
+        const matrixRows = natureStatsOrder.map((downStat) => {
+          const rowHead = "<th class='stat-row'>" + esc(natureStatKo[downStat]) + "</th>";
+          const cells = natureStatsOrder.map((upStat) => {
+            const nature = findNature(upStat, downStat);
+            if (!nature) return "<td class='nature-cell'></td>";
+
+            const neutral = upStat === downStat;
+            const filtered = hasQuery && !matchedSet.has(nature.no);
+            const cls = "nature-cell" +
+              (neutral ? " neutral" : "") +
+              (filtered ? " filtered" : "");
+
+            return (
+              "<td class='" + cls + "'>" +
+                "<div class='nature-kr'>" + esc(nature.kr) + "</div>" +
+                "<div class='nature-en'>" + esc(nature.en) + "</div>" +
+              "</td>"
+            );
+          }).join("");
+
+          return "<tr>" + rowHead + cells + "</tr>";
+        }).join("");
+
+        gridEl.innerHTML =
+          typePanel +
+          "<table class='nature-table'>" +
+            "<thead><tr>" +
+              "<th class='axis-cell'>하강 \\ 상승</th>" +
+              headCells +
+            "</tr></thead>" +
+            "<tbody>" + matrixRows + "</tbody>" +
+          "</table>";
+      }
+
+      function renderMapPanels() {
+        gridEl.innerHTML =
+          "<section class='map-panel'>" +
+            "<h3 class='map-title'><span class='ko'>파이어레드/리프그린 지도</span><span class='en'>FireRed & LeafGreen Town Map</span></h3>" +
+            "<div class='map-canvas'>" +
+              "<img loading='lazy' src='" + esc(mapImageSrc) + "' alt='파이어레드/리프그린 관동 지도'>" +
+              "<div class='map-overlay'><div id='map-hover-label' class='map-hover-label'>지도를 움직이면 지명이 표시됩니다.</div></div>" +
+            "</div>" +
+          "</section>";
+        bindMapHoverLabel();
+      }
+
+      function bindMapHoverLabel() {
+        const mapCanvas = gridEl.querySelector(".map-canvas");
+        const hoverLabel = gridEl.querySelector("#map-hover-label");
+        if (!mapCanvas || !hoverLabel || !mapPlaces.length) return;
+
+        function sq(n) {
+          return n * n;
+        }
+
+        function pointDist(ax, ay, bx, by) {
+          return Math.sqrt(sq(ax - bx) + sq(ay - by));
+        }
+
+        function pointToSegmentDist(px, py, ax, ay, bx, by) {
+          const vx = bx - ax;
+          const vy = by - ay;
+          const wx = px - ax;
+          const wy = py - ay;
+          const c1 = vx * wx + vy * wy;
+          if (c1 <= 0) return pointDist(px, py, ax, ay);
+          const c2 = vx * vx + vy * vy;
+          if (c2 <= c1) return pointDist(px, py, bx, by);
+          const t = c1 / c2;
+          const cx = ax + (t * vx);
+          const cy = ay + (t * vy);
+          return pointDist(px, py, cx, cy);
+        }
+
+        function nearestPlace(xPct, yPct) {
+          let best = null;
+          let bestDist = Infinity;
+          mapPlaces.forEach((place) => {
+            const d = pointDist(xPct, yPct, place.x, place.y);
+            if (d < bestDist) {
+              bestDist = d;
+              best = place;
+            }
+          });
+          return { item: best, dist: bestDist };
+        }
+
+        function nearestRoute(xPct, yPct) {
+          let best = null;
+          let bestDist = Infinity;
+          mapRoutes.forEach((route) => {
+            const pts = Array.isArray(route.path) ? route.path : [];
+            for (let i = 0; i < pts.length - 1; i += 1) {
+              const a = pts[i];
+              const b = pts[i + 1];
+              const d = pointToSegmentDist(xPct, yPct, a[0], a[1], b[0], b[1]);
+              if (d < bestDist) {
+                bestDist = d;
+                best = route;
+              }
+            }
+          });
+          return { item: best, dist: bestDist };
+        }
+
+        function updateHoverLabel(ev) {
+          const rect = mapCanvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const xPct = ((ev.clientX - rect.left) / rect.width) * 100;
+          const yPct = ((ev.clientY - rect.top) / rect.height) * 100;
+
+          if (xPct < 10 || xPct > 90 || yPct < 10 || yPct > 96) {
+            hoverLabel.textContent = "지도를 움직이면 지명이 표시됩니다.";
+            return;
+          }
+
+          const priorityZone = mapPriorityZones.find((zone) => {
+            return xPct >= zone.x1 && xPct <= zone.x2 && yPct >= zone.y1 && yPct <= zone.y2;
+          });
+          if (priorityZone) {
+            hoverLabel.textContent = priorityZone.ko + " / " + priorityZone.en;
+            return;
+          }
+
+          const placeHit = nearestPlace(xPct, yPct);
+          const routeHit = nearestRoute(xPct, yPct);
+
+          const placeThreshold = placeHit.item && placeHit.item.type === "city" ? 2.8 : 2.0;
+          const routeThreshold = routeHit.item && routeHit.item.en === "Route 22" ? 1.25 : 2.15;
+
+          const hasPlace = !!placeHit.item && placeHit.dist <= placeThreshold;
+          let hasRoute = !!routeHit.item && routeHit.dist <= routeThreshold;
+
+          // Between Cerulean City and Route 5 corridor, do not let Route 4 override.
+          if (
+            hasRoute &&
+            routeHit.item &&
+            routeHit.item.en === "Route 4" &&
+            xPct >= 58.8 &&
+            yPct >= 38.4
+          ) {
+            hasRoute = false;
+          }
+
+          if (!hasPlace && !hasRoute) {
+            hoverLabel.textContent = "지도를 움직이면 지명이 표시됩니다.";
+            return;
+          }
+
+          if (hasPlace && placeHit.item.type === "city") {
+            hoverLabel.textContent = placeHit.item.ko + " / " + placeHit.item.en;
+            return;
+          }
+
+          if (hasPlace && !hasRoute) {
+            hoverLabel.textContent = placeHit.item.ko + " / " + placeHit.item.en;
+            return;
+          }
+
+          if (hasRoute && !hasPlace) {
+            hoverLabel.textContent = routeHit.item.ko + " / " + routeHit.item.en;
+            return;
+          }
+
+          const placeScore = placeHit.dist;
+          const routeScore = routeHit.dist * 1.04;
+          const winner = routeScore < placeScore
+            ? { ko: routeHit.item.ko, en: routeHit.item.en }
+            : { ko: placeHit.item.ko, en: placeHit.item.en };
+          hoverLabel.textContent = winner.ko + " / " + winner.en;
+        }
+
+        mapCanvas.addEventListener("mousemove", updateHoverLabel);
+        mapCanvas.addEventListener("mouseenter", updateHoverLabel);
+        mapCanvas.addEventListener("mouseleave", () => {
+          hoverLabel.textContent = "지도를 움직이면 지명이 표시됩니다.";
+        });
+      }
+
+      function renderTypeChart() {
+        function typeLabel(typeKey) {
+          const info = typeInfo[typeKey] || { ko: typeKey, en: typeKey };
+          const icon = typeIconDataMap[typeKey] || "";
+          const color = typeIconColor[typeKey] || "#8a8a8a";
+          const deep = color.replace("#", "");
+          const deepColor = deep.length === 6 ? "#" + deep : "#555555";
+          return (
+            "<span class='type-label'>" +
+              (icon ? "<span class='type-icon-ball' style='background:" + esc(deepColor) + ";'><img loading='lazy' src='" + esc(icon) + "' alt='" + esc(info.en) + " icon'></span>" : "") +
+              "<span>" + esc(info.ko) + "</span>" +
+            "</span>"
+          );
+        }
+
+        function getEffect(attacker, defender) {
+          const row = typeEffectiveness[attacker] || {};
+          const v = row[defender];
+          return typeof v === "number" ? v : 1;
+        }
+
+        function effectText(v) {
+          if (v === 2) return "2x";
+          if (v === 0.5) return "0.5x";
+          if (v === 0) return "0x";
+          return "1x";
+        }
+
+        function effectClass(v) {
+          if (v === 2) return "eff-2";
+          if (v === 0.5) return "eff-half";
+          if (v === 0) return "eff-0";
+          return "eff-1";
+        }
+
+        function applyTypeChartSelection() {
+          const selected = typeChartSelection;
+          gridEl.querySelectorAll(".type-chart .axis-highlight, .type-chart .cross-highlight").forEach((el) => {
+            el.classList.remove("axis-highlight", "cross-highlight");
+          });
+          if (!selected) return;
+          const row = selected.row;
+          const col = selected.col;
+          const rowHead = gridEl.querySelector(".type-chart th.row-head[data-row='" + row + "']");
+          const colHead = gridEl.querySelector(".type-chart th.col-head[data-col='" + col + "']");
+          const selectedCell = gridEl.querySelector(".type-chart td[data-row='" + row + "'][data-col='" + col + "']");
+          if (rowHead) rowHead.classList.add("axis-highlight");
+          if (colHead) colHead.classList.add("axis-highlight");
+          if (selectedCell) selectedCell.classList.add("cross-highlight");
+        }
+
+        const headCells = typeOrder.map((defType, colIdx) => {
+          return "<th class='col-head' data-col='" + colIdx + "'>" + typeLabel(defType) + "</th>";
+        }).join("");
+        const bodyRows = typeOrder.map((atkType, rowIdx) => {
+          const cols = typeOrder.map((defType, colIdx) => {
+            const v = getEffect(atkType, defType);
+            const cls = effectClass(v) + " is-clickable";
+            return "<td class='" + cls + "' data-row='" + rowIdx + "' data-col='" + colIdx + "' data-effect='" + v + "'>" + effectText(v) + "</td>";
+          }).join("");
+          return "<tr><th class='row-head' data-row='" + rowIdx + "'>" + typeLabel(atkType) + "</th>" + cols + "</tr>";
+        }).join("");
+
+        gridEl.innerHTML =
+          "<div class='type-chart-scroll'>" +
+            "<table class='type-chart'>" +
+              "<thead><tr><th class='axis'>공격 \\ 방어</th>" + headCells + "</tr></thead>" +
+              "<tbody>" + bodyRows + "</tbody>" +
+            "</table>" +
+          "</div>";
+        applyTypeChartSelection();
+      }
+
+      function renderGrid() {
+        syncDexHeader();
+        syncPokemonSubtabs();
+        syncSearchPlaceholder();
+        syncControlsVisibility();
+
+        if (category === "type-chart") {
+          gridEl.className = "type-chart-wrap";
+          countEl.textContent = "";
+          footerEl.textContent = "";
+          renderTypeChart();
+          return;
+        }
+
+        if (category === "map") {
+          gridEl.className = "map-wrap";
+          countEl.textContent = "";
+          footerEl.textContent = "";
+          renderMapPanels();
+          return;
+        }
+
+        gridEl.className = category === "nature" ? "nature-wrap" : "dex-grid";
+
+        const q = query.trim().toLowerCase();
+        const all = activeList();
+        const list = all.filter((entry) => match(entry, q));
+
+        countEl.textContent = "표시: " + list.length + " / " + all.length;
+        footerEl.textContent = "";
+
+        if (category === "nature") {
+          renderNatureTable(list, q);
+          return;
+        }
+
+        gridEl.innerHTML = list.map((entry) => {
+          const isPokemon = category === "pokemon";
+          let badge = "";
+          let stoneBadges = "";
+          let cardClass = "dex-card";
+
+          if (isPokemon) {
+            const frOnly = hasCatchable(entry.firered) && !hasCatchable(entry.leafgreen);
+            const lgOnly = hasCatchable(entry.leafgreen) && !hasCatchable(entry.firered);
+            const unobtainable = isUnobtainablePokemon(entry.no);
+            badge = frOnly
+              ? "<span class='excl-dot fr' title='파이어레드 전용'></span>"
+              : (lgOnly
+                ? "<span class='excl-dot lg' title='리프그린 전용'></span>"
+                : (unobtainable ? "<span class='excl-dot none' title='진화 포함 전체 입수 불가'></span>" : ""));
+
+            const badgeKeySet = new Set(stoneEvolutionMap[entry.no] || []);
+            if (tradeEvolutionSet[entry.no]) badgeKeySet.add("link");
+            tradeHeldBadgeKeys(entry.no).forEach((k) => badgeKeySet.add(k));
+            const badgeKeys = Array.from(badgeKeySet);
+
+            if (unobtainable) {
+              cardClass += " unobtainable";
+            }
+
+            if (badgeKeys.length) {
+              cardClass += " has-stone";
+              stoneBadges =
+                "<span class='stone-badges'>" +
+                  badgeKeys.map((stoneKey) => {
+                    const iconUrl = stoneIconMap[stoneKey];
+                    if (!iconUrl) return "";
+                    const label = badgeLabelMap[stoneKey] || stoneKey;
+                    return "<img class='stone-badge' src='" + esc(iconUrl) + "' alt='" + esc(label) + "' title='" + esc(label) + "'>";
+                  }).join("") +
+                "</span>";
+            }
+          }
+
+          const icon = isPokemon ? pokemonIconUrl(entry.no) : entry.icon;
+          const noLabel = isPokemon
+            ? "#" + padNo(entry.no)
+            : (category === "tools" && (toolScope === "tm" || toolScope === "hm")
+              ? (entry.code || ((toolScope === "hm" ? "HM" : "TM") + String(entry.no).padStart(2, "0")))
+              : "ITEM " + String(entry.no).padStart(2, "0"));
+
+          return (
+            "<button class='" + esc(cardClass) + "' data-no='" + esc(entry.no) + "' type='button'>" +
+              badge +
+              stoneBadges +
+              "<img loading='lazy' src='" + esc(icon) + "' alt='" + esc(entry.kr) + " 아이콘'>" +
+              "<div class='dex-no'>" + esc(noLabel) + "</div>" +
+              "<div class='dex-name'>" + esc(entry.kr) + "</div>" +
+              "<div class='dex-en'>" + esc(entry.en) + "</div>" +
+            "</button>"
+          );
+        }).join("");
+      }
+
+      function openDetail(no) {
+        const list = activeList();
+        const entry = list.find((d) => d.no === no);
+        if (!entry) return;
+
+        const isPokemon = category === "pokemon";
+        const icon = isPokemon ? pokemonIconUrl(entry.no) : entry.icon;
+        const noLabel = isPokemon
+          ? "#" + padNo(entry.no)
+          : (category === "tools" && (toolScope === "tm" || toolScope === "hm")
+            ? (entry.code || ((toolScope === "hm" ? "HM" : "TM") + String(entry.no).padStart(2, "0")))
+            : "ITEM " + String(entry.no).padStart(2, "0"));
+
+        detailImg.src = icon;
+        detailImg.alt = entry.kr + " 아이콘";
+        detailNo.textContent = noLabel;
+        detailKr.textContent = entry.kr;
+        detailEn.textContent = entry.en;
+
+        const frLines = detailLines(entry, "firered");
+        const lgLines = detailLines(entry, "leafgreen");
+
+        detailFr.innerHTML = frLines.map((line) => "<span class='loc-line'>" + esc(line) + "</span>").join("");
+        detailLg.innerHTML = lgLines.map((line) => "<span class='loc-line'>" + esc(line) + "</span>").join("");
+
+        if (detailTabsEl) {
+          detailTabsEl.style.display = isPokemon ? "flex" : "none";
+        }
+        if (isPokemon) {
+          renderMovePanels(entry);
+        } else {
+          if (detailMoveLevelup) detailMoveLevelup.innerHTML = "";
+          if (detailMoveTm) detailMoveTm.innerHTML = "";
+        }
+        setDetailTab("location", isPokemon);
+
+        overlay.classList.add("open");
+        overlay.setAttribute("aria-hidden", "false");
+      }
+
+      function closeDetail() {
+        overlay.classList.remove("open");
+        overlay.setAttribute("aria-hidden", "true");
+      }
+
+      function initBgm() {
+        if (!bgmAudio || !bgmGbToggle || !bgmMuteToggle || !bgmVolume) return;
+
+        const normalSrc = bgmAudio.dataset.normalSrc || "./assets/audio/bgm.mp3";
+        const gbSrc = bgmAudio.dataset.gbSrc || "./assets/audio/GB_bgm.mp3";
+        // Always start in normal mode (GB OFF) on first render.
+        let bgmMode = "normal";
+        let waitingForGesture = false;
+        const unlockEvents = ["pointerdown", "keydown", "touchstart"];
+
+        function syncGbLabel() {
+          const isGbOn = bgmMode === "gb";
+          bgmGbToggle.textContent = "GB 플레이어";
+          bgmGbToggle.classList.toggle("is-inactive", !isGbOn);
+          bgmGbToggle.setAttribute("aria-label", isGbOn ? "GB 플레이어 ON" : "GB 플레이어 OFF");
+          bgmGbToggle.title = isGbOn ? "GB 플레이어 ON" : "GB 플레이어 OFF";
+        }
+
+        function bindUnlockEvents() {
+          if (waitingForGesture) return;
+          waitingForGesture = true;
+          unlockEvents.forEach((evt) => {
+            document.addEventListener(evt, onFirstGesturePlay, { once: true });
+          });
+        }
+
+        function clearUnlockEvents() {
+          if (!waitingForGesture) return;
+          waitingForGesture = false;
+          unlockEvents.forEach((evt) => {
+            document.removeEventListener(evt, onFirstGesturePlay);
+          });
+        }
+
+        function onFirstGesturePlay() {
+          tryPlayCurrentTrack();
+        }
+
+        function syncMuteLabel() {
+          const volumeSvg =
+            "<svg viewBox='0 0 24 24' aria-hidden='true'>" +
+              "<path d='M3 10v4h4l5 4V6L7 10H3z'></path>" +
+              "<path d='M16 9c1.5 1 1.5 5 0 6'></path>" +
+              "<path d='M18.8 6.8c3 2.2 3 8.2 0 10.4'></path>" +
+            "</svg>";
+          const mutedSvg =
+            "<svg viewBox='0 0 24 24' aria-hidden='true'>" +
+              "<path d='M3 10v4h4l5 4V6L7 10H3z'></path>" +
+              "<path d='M16 8l5 8'></path>" +
+            "</svg>";
+          const isMuted = !!bgmAudio.muted;
+          bgmMuteToggle.innerHTML = isMuted ? mutedSvg : volumeSvg;
+          bgmMuteToggle.classList.toggle("is-inactive", isMuted);
+          bgmMuteToggle.setAttribute("aria-label", isMuted ? "음소거 ON" : "음소거 OFF");
+          bgmMuteToggle.title = isMuted ? "음소거 ON" : "음소거 OFF";
+        }
+
+        async function tryPlayCurrentTrack() {
+          try {
+            await bgmAudio.play();
+            clearUnlockEvents();
+          } catch (e) {
+            // Autoplay can be blocked until a user gesture.
+            bindUnlockEvents();
+          }
+        }
+
+        function applyTrack(mode, tryPlay) {
+          bgmMode = mode === "gb" ? "gb" : "normal";
+          const nextSrc = bgmMode === "gb" ? gbSrc : normalSrc;
+          if (bgmAudio.getAttribute("src") !== nextSrc) {
+            bgmAudio.setAttribute("src", nextSrc);
+            bgmAudio.load();
+          }
+          localStorage.setItem("frlg_bgm_mode", bgmMode);
+          syncGbLabel();
+          if (tryPlay) {
+            tryPlayCurrentTrack();
+          }
+        }
+
+        const savedVol = Number(localStorage.getItem("frlg_bgm_volume"));
+        const initialVol = Number.isFinite(savedVol) ? Math.min(1, Math.max(0, savedVol)) : 0.45;
+        bgmAudio.volume = initialVol;
+        bgmVolume.value = String(initialVol);
+
+        const savedMuted = localStorage.getItem("frlg_bgm_muted") === "1";
+        bgmAudio.muted = savedMuted;
+        syncMuteLabel();
+        applyTrack(bgmMode, true);
+
+        bgmGbToggle.addEventListener("click", function () {
+          const nextMode = bgmMode === "gb" ? "normal" : "gb";
+          applyTrack(nextMode, true);
+        });
+
+        bgmMuteToggle.addEventListener("click", function () {
+          bgmAudio.muted = !bgmAudio.muted;
+          localStorage.setItem("frlg_bgm_muted", bgmAudio.muted ? "1" : "0");
+          syncMuteLabel();
+        });
+
+        bgmVolume.addEventListener("input", function () {
+          const v = Number(this.value);
+          if (!Number.isFinite(v)) return;
+          bgmAudio.volume = Math.min(1, Math.max(0, v));
+          localStorage.setItem("frlg_bgm_volume", String(bgmAudio.volume));
+        });
+
+        bgmAudio.addEventListener("error", function () {
+          bgmGbToggle.textContent = "BGM 파일 확인";
+          bgmMuteToggle.disabled = true;
+          bgmVolume.disabled = true;
+        });
+      }
+
+      bookmarks.forEach((tab) => {
+        tab.addEventListener("click", function () {
+          category = this.dataset.category;
+          bookmarks.forEach((b) => b.classList.toggle("active", b === this));
+          query = "";
+          searchEl.value = "";
+          renderGrid();
+        });
+      });
+
+      pokemonSubtabs.forEach((tab) => {
+        tab.addEventListener("click", function () {
+          dexScope = this.dataset.dexScope || "kanto";
+          category = "pokemon";
+          bookmarks.forEach((b) => b.classList.toggle("active", b.dataset.category === "pokemon"));
+          query = "";
+          searchEl.value = "";
+          renderGrid();
+        });
+      });
+
+      toolsSubtabs.forEach((tab) => {
+        tab.addEventListener("click", function () {
+          toolScope = this.dataset.toolScope || "evo";
+          category = "tools";
+          bookmarks.forEach((b) => b.classList.toggle("active", b.dataset.category === "tools"));
+          query = "";
+          searchEl.value = "";
+          renderGrid();
+        });
+      });
+
+      detailTabButtons.forEach((btn) => {
+        btn.addEventListener("click", function () {
+          if (category !== "pokemon") return;
+          const tab = this.dataset.detailTab || "location";
+          setDetailTab(tab, true);
+        });
+      });
+
+      gridEl.addEventListener("click", function (e) {
+        if (category === "type-chart") {
+          const cell = e.target.closest(".type-chart td[data-row][data-col]");
+          if (!cell) return;
+          const row = Number(cell.dataset.row);
+          const col = Number(cell.dataset.col);
+          if (!Number.isFinite(row) || !Number.isFinite(col)) return;
+          if (typeChartSelection && typeChartSelection.row === row && typeChartSelection.col === col) {
+            typeChartSelection = null;
+          } else {
+            typeChartSelection = { row: row, col: col };
+          }
+          renderTypeChart();
+          return;
+        }
+        const target = e.target.closest(".dex-card");
+        if (!target) return;
+        openDetail(Number(target.dataset.no));
+      });
+
+      searchEl.addEventListener("input", function () {
+        query = this.value;
+        renderGrid();
+      });
+
+      detailClose.addEventListener("click", closeDetail);
+
+      overlay.addEventListener("click", function (e) {
+        if (e.target === overlay) closeDetail();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && overlay.classList.contains("open")) {
+          closeDetail();
+        }
+      });
+
+      initBgm();
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+

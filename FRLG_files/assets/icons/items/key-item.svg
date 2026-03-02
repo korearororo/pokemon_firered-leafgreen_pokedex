@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Key Item Icon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe6a3"/>
+      <stop offset="1" stop-color="#f1bf45"/>
+    </linearGradient>
+  </defs>
+  <rect x="20" y="24" width="216" height="208" rx="30" fill="url(#bg)" stroke="#8e5f12" stroke-width="10"/>
+  <circle cx="98" cy="126" r="36" fill="#fff8df" stroke="#8e5f12" stroke-width="10"/>
+  <circle cx="98" cy="126" r="12" fill="#c78a1b"/>
+  <rect x="132" y="116" width="70" height="20" rx="8" fill="#fff8df" stroke="#8e5f12" stroke-width="8"/>
+  <rect x="178" y="100" width="12" height="16" fill="#8e5f12"/>
+  <rect x="196" y="100" width="12" height="16" fill="#8e5f12"/>
+</svg>
